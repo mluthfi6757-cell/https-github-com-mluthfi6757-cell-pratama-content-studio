@@ -3,3180 +3,1041 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pratama Content Studio Ultimate — AI Video & Auto-SFX Suite</title>
-  <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
-  <script src="https://unpkg.com/@ffmpeg/util@0.12.2/dist/umd/util.js"></script>
+  <title>Pratama Content Studio — Timeline Detik Narator (9:16)</title>
   <style>
-    :root {
-      --bg-main: #060913;
-      --bg-panel: #0e1629;
-      --bg-card: #15203b;
-      --border: #253454;
-      --accent: #38bdf8;
-      --accent-2: #2563eb;
-      --success: #16a34a;
-      --warning: #d97706;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+    #pratama-content-studio,
+    #pratama-content-studio * {
+      box-sizing: border-box;
     }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
     body {
-      margin: 0; background: var(--bg-main); color: var(--text-main);
-      padding: 14px; display: flex; flex-direction: column; align-items: center;
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #0d1017;
+      color: #e6e8ef;
     }
-    .topbar {
-      width: 100%; max-width: 1320px; background: var(--bg-panel);
-      border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px 18px; margin-bottom: 14px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-logo {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: linear-gradient(135deg, #0284c7, #6366f1);
-      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.2rem;
-    }
-    .brand h1 { margin: 0; font-size: 1.2rem; color: #fff; }
-    .brand span { font-size: 0.76rem; color: var(--accent); display: block; }
-    .api-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .api-bar input { width: 215px; margin: 0; padding: 8px 10px; font-size: 0.82rem; }
 
-    .steps-nav {
-      width: 100%; max-width: 1320px; display: grid; grid-template-columns: repeat(4, 1fr);
-      gap: 8px; margin-bottom: 14px;
+    #pratama-content-studio {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 16px;
+      background: #141720;
+      border: 1px solid #262c3d;
+      border-radius: 12px;
     }
-    @media (max-width: 768px) { .steps-nav { grid-template-columns: repeat(2, 1fr); } }
+
+    .studio-header {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #262c3d;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-top h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .step-nav,
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
     .step-btn {
-      background: var(--bg-panel); border: 1px solid var(--border); color: var(--text-muted);
-      padding: 11px; border-radius: 11px; font-weight: 700; font-size: 0.88rem;
-      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px;
-      transition: 0.2s; margin: 0;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #c5cde0;
+      background: #1d2230;
+      border: 1px solid #2f374d;
+      border-radius: 8px;
+      cursor: pointer;
     }
+
     .step-btn.active {
-      background: linear-gradient(90deg, #0284c7, #2563eb); color: #fff; border-color: #38bdf8;
-      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
-    }
-    .step-num {
-      background: rgba(255,255,255,0.2); width: 21px; height: 21px; border-radius: 50%;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 0.76rem;
+      color: #ffffff;
+      background: #2d5be3;
+      border-color: #4b76f5;
     }
 
-    .workspace {
-      width: 100%; max-width: 1320px; display: grid;
-      grid-template-columns: 1fr 370px; gap: 18px; align-items: start;
+    .badge {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 999px;
+      color: #dbeafe;
+      background: #172554;
+      border: 1px solid #1d4ed8;
     }
-    @media (max-width: 980px) { .workspace { grid-template-columns: 1fr; } }
-    .panel {
-      background: var(--bg-panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 18px;
-    }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
-    h2 { margin: 0 0 14px 0; font-size: 1.12rem; color: var(--accent); display: flex; align-items: center; gap: 8px; }
-    h3 { margin: 14px 0 8px 0; font-size: 0.94rem; color: #e2e8f0; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
-    label { display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 5px; }
-    input[type="text"], input[type="password"], input[type="number"], input[type="file"], select, textarea {
-      width: 100%; background: var(--bg-main); border: 1px solid var(--border);
-      color: #fff; padding: 9px 11px; border-radius: 8px; font-size: 0.9rem; margin-bottom: 12px;
-    }
-    input[type="color"] {
-      width: 100%; height: 36px; padding: 2px; background: var(--bg-main);
-      border: 1px solid var(--border); border-radius: 8px; cursor: pointer; margin-bottom: 12px;
-    }
-    input[type="range"] { width: 100%; margin-bottom: 10px; accent-color: var(--accent); }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    button {
-      border: none; border-radius: 9px; padding: 11px 14px; font-weight: 700;
-      font-size: 0.88rem; cursor: pointer; transition: 0.2s; color: #fff;
-    }
-    .btn-primary { background: linear-gradient(90deg, #0284c7, #2563eb); width: 100%; }
-    .btn-primary:hover { opacity: 0.92; }
-    .btn-primary:disabled { background: #334155; cursor: not-allowed; }
-    .btn-secondary { background: var(--bg-card); border: 1px solid var(--border); color: #e2e8f0; }
-    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
-    .btn-success { background: var(--success); width: 100%; }
-    .btn-success:hover { background: #15803d; }
-    .btn-success:disabled { background: #334155; cursor: not-allowed; }
-    .btn-warning { background: var(--warning); width: 100%; }
-    .btn-warning:hover { background: #b45309; }
-    .btn-warning:disabled { background: #334155; cursor: not-allowed; }
-    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
 
-    .idea-box, .sub-box {
-      background: var(--bg-main); border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; margin-bottom: 14px;
+    .badge.is-short {
+      color: #fde68a;
+      background: #2b2109;
+      border-color: #854d0e;
     }
-    .idea-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .chip {
-      background: var(--bg-card); border: 1px solid var(--border); color: #cbd5e1;
-      padding: 5px 9px; border-radius: 7px; font-size: 0.76rem; cursor: pointer;
-    }
-    .chip:hover { border-color: var(--accent); color: #fff; }
-    .style-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
-      max-height: 270px; overflow-y: auto; padding-right: 4px; margin-bottom: 12px;
-    }
-    .style-card {
-      background: var(--bg-main); border: 2px solid var(--border); border-radius: 9px;
-      padding: 9px; cursor: pointer; transition: 0.15s;
-    }
-    .style-card.selected { border-color: var(--accent); background: #0c1e3a; }
-    .style-card strong { display: block; font-size: 0.85rem; color: #fff; margin-bottom: 2px; }
-    .style-card small { font-size: 0.73rem; color: var(--text-muted); line-height: 1.3; display: block; }
 
-    .part-toggle-row {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    .badge.is-ideal {
+      color: #b7f5cf;
+      background: #14291f;
+      border-color: #26543d;
+    }
+
+    .badge.is-long {
+      color: #fecaca;
+      background: #2f1215;
+      border-color: #7f1d1d;
+    }
+
+    .step-panel,
+    .card-box {
+      background: #1a1f2c;
+      border: 1px solid #2a3144;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .step-panel h3,
+    .card-box h4 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    label {
+      display: block;
       margin-bottom: 10px;
-    }
-    .part-toggle-row label {
-      margin: 0; display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
-    }
-    .part-toggle-row input[type="checkbox"] { width: auto; margin: 0; }
-    .part-num-input {
-      width: 82px !important; margin: 0 !important; padding: 5px 8px !important; font-size: 0.82rem !important;
-    }
-    .hook-style-panel {
-      border-top: 1px dashed #253454; margin-top: 10px; padding-top: 10px;
+      font-size: 0.9rem;
     }
 
-    .scene-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
-      max-height: 540px; overflow-y: auto; padding-right: 4px;
-    }
-    @media (max-width: 600px) { .scene-grid { grid-template-columns: 1fr; } }
-    .scene-card {
-      background: var(--bg-main); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; display: flex; flex-direction: column; gap: 7px;
-    }
-    .scene-header {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.76rem; color: var(--accent); font-weight: 700; gap: 4px;
-    }
-    .sfx-select {
-      width: auto !important; margin: 0 !important; padding: 2px 6px !important;
-      font-size: 0.68rem !important; background: #172554 !important; border-color: #38bdf8 !important;
-      color: #bae6fd !important; border-radius: 5px !important;
-    }
-    .scene-preview-box {
-      width: 100%; height: 145px; background: #0b1120; border-radius: 8px;
-      overflow: hidden; display: flex; align-items: center; justify-content: center;
-    }
-    .scene-preview-box img { width: 100%; height: 100%; object-fit: cover; }
-    .scene-card textarea { margin: 0; font-size: 0.78rem; height: 54px; }
-    .scene-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
-
-    .pos-grid {
-      display: grid; grid-template-columns: repeat(3, 28px); gap: 4px; margin-top: 4px;
-    }
-    .pos-cell {
-      width: 28px; height: 24px; background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 4px; cursor: pointer;
-    }
-    .pos-cell.active { background: var(--accent); border-color: #fff; }
-
-    .checkbox-group { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 12px; }
-    .chk-item {
-      background: var(--bg-main); border: 1px solid var(--border); padding: 8px 10px;
-      border-radius: 8px; font-size: 0.8rem; display: flex; align-items: center; gap: 7px; cursor: pointer;
-    }
-    .chk-item input { width: auto; margin: 0; }
-    .preview-sticky { position: sticky; top: 14px; display: flex; flex-direction: column; align-items: center; }
-    .preview-top-meta {
-      width: 100%; display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 6px; gap: 8px;
-    }
-    .timer-badge {
-      background: var(--bg-main); border: 1px solid var(--border); color: #fbbf24;
-      padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-    canvas {
-      background: #000; border-radius: 14px; border: 2px solid var(--border);
-      max-width: 100%; height: auto;
-    }
-    .studio-player-controls {
-      width: 100%; display: grid; grid-template-columns: 1fr 1fr auto;
-      gap: 6px; margin-top: 8px;
-    }
-    .status-bar {
-      width: 100%; background: var(--bg-main); border-left: 4px solid var(--accent);
-      padding: 9px 11px; border-radius: 8px; font-size: 0.8rem; color: var(--accent);
-      margin-bottom: 10px; line-height: 1.4;
+    select,
+    input[type="number"],
+    textarea {
+      width: 100%;
+      margin-top: 4px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      color: #f3f5fa;
+      background: #10131b;
+      border: 1px solid #30384f;
+      border-radius: 8px;
     }
 
-    .history-modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8);
-      z-index: 999; align-items: center; justify-content: center; padding: 16px;
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
     }
-    .history-modal-backdrop.open { display: flex; }
-    .history-modal-card {
-      width: 100%; max-width: 620px; max-height: 82vh; overflow-y: auto;
-      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+
+    input[type="range"] {
+      width: 100%;
+      margin-top: 6px;
+      accent-color: #4b76f5;
+      cursor: pointer;
     }
-    .history-item {
-      background: var(--bg-main); border: 1px solid var(--border); border-radius: 10px;
-      padding: 11px 12px; margin-bottom: 8px; display: flex; justify-content: space-between;
-      align-items: center; gap: 10px; flex-wrap: wrap;
+
+    button {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #eef1f8;
+      background: #252c3e;
+      border: 1px solid #38425e;
+      border-radius: 8px;
+      cursor: pointer;
     }
-    .history-item-title { font-weight: 700; color: #f8fafc; font-size: 0.9rem; }
-    .history-item-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
-    .history-item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    button:hover {
+      background: #303950;
+    }
+
+    .second-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .second-item {
+      padding: 10px 12px;
+      background: #121620;
+      border: 1px solid #262e42;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    .second-item.is-current-sec {
+      border-color: #4b76f5;
+      background: #172038;
+    }
+
+    #savedAudioList {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    #savedAudioList li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      background: #121620;
+      border: 1px solid #262d3f;
+      border-radius: 7px;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding: 10px;
+      background: #10131b;
+      border: 1px solid #2b3348;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    #statusText {
+      margin: 8px 0 0;
+      font-size: 0.85rem;
+      color: #9fb4ff;
+    }
   </style>
 </head>
 <body>
-
-  <div class="topbar">
-    <div class="brand">
-      <div class="brand-logo">P</div>
-      <div>
-        <h1>Pratama Content Studio Ultimate</h1>
-        <span>Suite Kreator Video AI (24 Gaya Visual, Suara Per Scene, Musik Sosmed & MP4)</span>
-      </div>
-    </div>
-    <div class="api-bar">
-      <input type="password" id="apiKey" placeholder="Gemini API Key (AIzaSy...)" />
-      <input type="password" id="polliKey" placeholder="Token Pollinations (sk_...)" />
-      <button type="button" class="btn-secondary btn-sm" onclick="if (confirm('Simpan proyek aktif ke Riwayat lalu mulai proyek baru dari awal?')) startNewVideoProject(true)">➕ Buat Baru</button>
-      <button type="button" class="btn-secondary btn-sm" onclick="saveProjectLocal()">💾 Simpan</button>
-      <button type="button" class="btn-secondary btn-sm" onclick="loadProjectLocal()">📂 Riwayat</button>
-    </div>
-  </div>
-
-  <div class="steps-nav">
-    <button class="step-btn active" id="nav-1" onclick="goStep(1)"><span class="step-num">1</span> Siapkan Video</button>
-    <button class="step-btn" id="nav-2" onclick="goStep(2)"><span class="step-num">2</span> Naskah & Suara</button>
-    <button class="step-btn" id="nav-3" onclick="goStep(3)"><span class="step-num">3</span> Scene & Gambar</button>
-    <button class="step-btn" id="nav-4" onclick="goStep(4)"><span class="step-num">4</span> Render & Efek</button>
-  </div>
-
-  <div class="workspace">
-    <div class="panel">
-
-      <!-- LANGKAH 1 -->
-      <div class="tab-content active" id="step-1">
-        <h2>1 • Siapkan Ide, Gaya Visual & Tokoh</h2>
-
-        <label>Mau bikin video apa hari ini?</label>
-        <input type="text" id="topic" placeholder="Ketik judul mentah, misal: Dapur Rapat Dewan — Drama Anggaran Rapat" />
-
-        <div class="idea-box">
-          <div class="grid-2" style="margin-bottom: 6px;">
-            <select id="ideaCategory" style="margin:0;" onchange="renderIdeaChips()">
-              <option value="all">🎲 Semua Tema Ide Siap Pakai</option>
-              <option value="misteri">🕵️ Misteri & Fakta Aneh</option>
-              <option value="sejarah">🏛️ Sejarah & Hidup Zaman Dulu</option>
-              <option value="islami">🕌 Kisah & Renungan Islami</option>
-              <option value="horor">👻 Horor & Cerita Malam</option>
-              <option value="unik">🍌 Drama Buah & Benda Bicara</option>
-            </select>
-            <div style="display:flex; gap:6px;">
-              <button class="btn-secondary btn-sm" style="flex:1;" onclick="pickRandomIdea()">🎲 Ide Acak</button>
-              <button class="btn-secondary btn-sm" style="flex:1;" onclick="expandTitleAI()">✨ Kembangkan Judul</button>
-            </div>
-          </div>
-          <div class="idea-chips" id="ideaChips"></div>
-        </div>
-
-        <label>Pilih Gaya Visual (24 Gaya Siap Pakai)</label>
-        <div class="style-grid" id="styleGrid"></div>
-
-        <div class="grid-2">
-          <div>
-            <label>Rasio Video</label>
-            <select id="aspectRatio" onchange="updateCanvasAspect()">
-              <option value="9:16" selected>9:16 (TikTok / Shorts / Reels)</option>
-              <option value="16:9">16:9 (YouTube Landscape)</option>
-            </select>
-          </div>
-          <div>
-            <label>Jumlah Scene</label>
-            <select id="sceneCount" onchange="updateEstimatedDurationBadge()">
-              <option value="5">5 Scene (~35 detik)</option>
-              <option value="6" selected>6 Scene (~45 detik)</option>
-              <option value="8">8 Scene (~60 detik)</option>
-              <option value="10">10 Scene (~75 detik)</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <label style="margin:0;">Konsistensi Tokoh / Karakter (Opsional)</label>
-          <button type="button" class="btn-secondary btn-sm" onclick="addCharacterSlot()">+ Tambah Karakter</button>
-        </div>
-        <div id="characterListContainer" style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;"></div>
-
-        <button class="btn-primary" onclick="goStep(2)">Lanjut ke Langkah 2: Tulis Naskah & Suara ➡️</button>
+  <section id="pratama-content-studio">
+    <header class="studio-header">
+      <div class="header-top">
+        <h2>Pratama Content Studio — Timeline Detik Narator (9:16)</h2>
+        <span id="totalDurationBadge" class="badge">Durasi Aktif: 60 dtk (01:00)</span>
       </div>
 
-      <!-- LANGKAH 2 -->
-      <div class="tab-content" id="step-2">
-        <h2>2 • Tulis Naskah, Opsi Part & Hook Estetik</h2>
-
-        <div class="grid-2">
-          <div>
-            <label>Format Konten</label>
-            <select id="contentFormat">
-              <option value="Fakta mengejutkan dan edukatif">Fakta Aneh / Edukasi</option>
-              <option value="Bagaimana jika (What If) simulasi skenario">Bagaimana Jika (What If)</option>
-              <option value="Cerita alur dramatis dari awal sampai klimaks">Cerita Naratif / Kisah</option>
-              <option value="Kronologi peristiwa sejarah secara runtut">Kronologi Sejarah</option>
-              <option value="Misteri menegangkan penuh teka-teki">Misteri Belum Terpecahkan</option>
-              <option value="Komedi satir dan dialog ringan">Komedi / Benda Bicara</option>
-            </select>
-          </div>
-          <div>
-            <label>Gaya Narasi</label>
-            <select id="narrationStyle">
-              <option value="Santai ngobrol seperti teman akrab">Santai Ngobrol</option>
-              <option value="Dokumenter serius dan berwibawa">Dokumenter Serius</option>
-              <option value="Misterius, pelan, dan menegangkan">Misteri Menegangkan</option>
-              <option value="Lucu, ekspresif, dan menghibur">Lucu / Komedi</option>
-              <option value="Tausiyah lembut dan menyentuh hati">Tausiyah Lembut</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="sub-box">
-          <div class="part-toggle-row">
-            <label style="color:#38bdf8;">
-              <input type="checkbox" id="chkUsePart" onchange="togglePartControls()" />
-              <span>Pakai Mode Part / Series</span>
-            </label>
-            <span id="partNumberWrap" style="display:none; align-items:center; gap:6px; font-size:0.8rem; color:#cbd5e1;">
-              Part ke-
-              <input type="number" id="partNumber" class="part-num-input" min="1" max="999" value="1" oninput="syncHookPreview()" />
-            </span>
-            <label style="color:#fbbf24; margin-left:auto;">
-              <input type="checkbox" id="chkShowHookOverlay" checked onchange="previewSampleStyle()" />
-              <span>Tampilkan Hook di Layar</span>
-            </label>
-            <label style="color:#fbbf24; gap:6px;">
-              <span>Durasi Hook:</span>
-              <select id="hookDurationSec" style="width:auto !important; margin:0 !important; padding:4px 8px !important; font-size:0.78rem !important;" onchange="previewSampleStyle()">
-                <option value="0" selected>Selalu Tampil</option>
-                <option value="3">3 Detik Awal</option>
-                <option value="5">5 Detik Awal</option>
-                <option value="8">8 Detik Awal</option>
-                <option value="10">10 Detik Awal</option>
-              </select>
-            </label>
-          </div>
-
-          <div class="grid-2" style="margin-top:8px;">
-            <div>
-              <label style="font-size:0.76rem; color:#94a3b8;">Hook Tulisan Part (Estetik untuk Editing)</label>
-              <input type="text" id="partHookText" style="margin:0; padding:7px 10px; font-size:0.82rem;" placeholder="Contoh: PART 01 • DRAMATIK" oninput="previewSampleStyle()" />
-            </div>
-            <div>
-              <label style="font-size:0.76rem; color:#94a3b8;">Hook Judul Video (Bisa pakai / atau | untuk turun baris)</label>
-              <input type="text" id="titleHookText" style="margin:0; padding:7px 10px; font-size:0.82rem;" placeholder="Contoh: RAHASIA MEJA RAPAT" oninput="previewSampleStyle()" />
-            </div>
-          </div>
-
-          <div class="hook-style-panel">
-            <div class="grid-3">
-              <div>
-                <label style="font-size:0.75rem;">Jenis Huruf Hook</label>
-                <select id="hookFont" style="margin:0; padding:6px 8px; font-size:0.8rem;" onchange="previewSampleStyle()">
-                  <option value="Impact, sans-serif">Impact (Tebal Viral)</option>
-                  <option value="'Arial Black', sans-serif" selected>Arial Black</option>
-                  <option value="'Segoe UI', sans-serif">Segoe UI Modern</option>
-                  <option value="Georgia, serif">Georgia Klasik</option>
-                </select>
-              </div>
-              <div>
-                <label style="font-size:0.75rem;">Warna Badge Part</label>
-                <input type="color" id="partBadgeColor" value="#0284c7" style="margin:0; height:32px;" onchange="previewSampleStyle()" />
-              </div>
-              <div>
-                <label style="font-size:0.75rem;">Warna Judul Hook</label>
-                <input type="color" id="titleHookColor" value="#fde047" style="margin:0; height:32px;" onchange="previewSampleStyle()" />
-              </div>
-            </div>
-
-            <div class="grid-3" style="margin-top:8px; align-items:start;">
-              <div>
-                <label style="font-size:0.75rem;">Ukuran Hook (<span id="hookSizeVal">100</span>%)</label>
-                <input type="range" id="hookSize" min="70" max="140" value="100" style="margin:4px 0;" oninput="document.getElementById('hookSizeVal').textContent=this.value; previewSampleStyle();" />
-                <label style="font-size:0.75rem; margin-top:4px; display:flex; align-items:center; gap:6px; cursor:pointer;">
-                  <input type="checkbox" id="hookBgBox" style="width:auto; margin:0;" onchange="previewSampleStyle()" />
-                  <span>Kotak Latar Judul</span>
-                </label>
-              </div>
-              <div>
-                <label style="font-size:0.75rem;">Tempat Taruh Hook (9 Titik)</label>
-                <div class="pos-grid" id="hookPosGrid"></div>
-              </div>
-              <div style="display:flex; flex-direction:column; gap:6px; justify-content:flex-end;">
-                <button type="button" class="btn-secondary btn-sm" onclick="copyHookOverlayText()">📋 Salin Hook</button>
-                <button type="button" class="btn-secondary btn-sm" onclick="resetHookStyle()">↺ Reset Gaya Hook</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <button class="btn-primary" id="btnGenScript" onclick="generateScriptOnly()">✍️ Tulis Naskah, Hook Estetik & Auto-SFX AI</button>
-
-        <div style="margin-top: 12px;">
-          <label>Hasil Naskah Narasi (Bisa Diedit Manual)</label>
-          <textarea id="fullScriptBox" rows="4" placeholder="Naskah akan muncul di sini setelah klik tombol di atas..."></textarea>
-        </div>
-
-        <div class="sub-box">
-          <strong style="color:#38bdf8; display:block; margin-bottom:6px;">🎙️ Alur Suara Moderator Per Scene (Web TTS):</strong>
-          <div style="font-size:0.8rem; color:#cbd5e1; margin-bottom:8px;">
-            <b>Mode Per Scene (Direkomendasikan):</b> Salin teks per scene di Langkah 3, buat suara moderator di web TTS (seperti Google AI Studio Speech, ElevenLabs, atau TTSMaker), lalu unggah ke <b>Audio Moderator #N</b>. Durasi scene & sorot subtitle otomatis mengikuti panjang suara moderator.
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-            <button type="button" class="btn-secondary btn-sm" onclick="copyScript()">📋 Salin Semua Naskah</button>
-            <button type="button" class="btn-secondary btn-sm" onclick="window.open('https://aistudio.google.com/generate-speech', '_blank')">🌐 AI Studio Speech</button>
-            <button type="button" class="btn-secondary btn-sm" onclick="window.open('https://ttsmaker.com', '_blank')">🌐 TTSMaker</button>
-            <label class="btn-secondary btn-sm" style="margin:0; cursor:pointer;">
-              📁 Upload Audio Gabungan (.mp3/.wav)
-              <input type="file" id="audioUpload" accept="audio/*" style="display:none;" onchange="handleAudioUpload(event)" />
-            </label>
-            <button type="button" class="btn-secondary btn-sm" id="btnClearAudio" style="display:none; color:#f87171;" onclick="clearUploadedAudio()">✖ Hapus Audio</button>
-          </div>
-          <div id="uploadedAudioInfo" style="color:#4ade80; font-size:0.78rem; margin-bottom:8px;"></div>
-
-          <div style="border-top:1px solid #253454; padding-top:10px; margin-top:6px;">
-            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#f8fafc; font-size:0.84rem; margin-bottom:6px;">
-              <input type="checkbox" id="chkUseBrowserVoice" checked style="width:auto; margin:0;" onchange="toggleBrowserVoiceUI()" />
-              <span>Gunakan Suara Langsung Browser (Cek Tempo Pratinjau)</span>
-            </label>
-            <div id="browserVoiceControls" style="display:flex; gap:8px; margin-top:5px; flex-wrap:wrap;">
-              <select id="voiceSelect" style="margin:0; flex:1; min-width:180px;"></select>
-              <select id="speechPitch" style="margin:0; width:145px;" title="Nada Suara">
-                <option value="0.9">Nada Agak Rendah</option>
-                <option value="1.0" selected>Nada Natural (1.0)</option>
-                <option value="1.1">Nada Lebih Hidup</option>
-              </select>
-              <button type="button" class="btn-secondary btn-sm" onclick="testVoice()">🔊 Tes Suara</button>
-            </div>
-          </div>
-        </div>
-
-        <button class="btn-primary" onclick="goStep(3)">Lanjut ke Langkah 3: Atur Detik, Gambar & Audio Per Scene ➡️</button>
+      <div class="step-nav">
+        <button type="button" class="step-btn active" data-step="1">1. Pilihan Detik</button>
+        <button type="button" class="step-btn" data-step="2">2. Audio Narator Utama</button>
+        <button type="button" class="step-btn" data-step="3">3. Agenda Per Detik</button>
+        <button type="button" class="step-btn" data-step="4">4. BGM &amp; SFX</button>
+        <button type="button" class="step-btn" data-step="5">5. Export &amp; CapCut</button>
       </div>
 
-      <!-- LANGKAH 3 -->
-      <div class="tab-content" id="step-3">
-        <h2>3 • Editor Scene, Detik Tempo & Audio Moderator Per Scene</h2>
+      <div class="toolbar-row">
+        <button type="button" id="saveProjectBtn">Simpan Konfigurasi</button>
+        <button type="button" id="stopAudioBtn">Stop Audio</button>
+        <button type="button" id="exportJsonBtn">Export JSON</button>
+        <button type="button" id="importJsonBtn">Import JSON</button>
+        <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+      </div>
+    </header>
 
-        <button class="btn-primary" id="btnGenImages" onclick="generateAllSceneImages()" style="margin-bottom:10px;">
-          ⚡ Generate Semua Gambar Otomatis (Pollinations Token + Gemini)
-        </button>
+    <!-- LANGKAH 1: Pilihan Detik (45 detik s.d. 10 menit = 600 detik) -->
+    <div class="step-panel" data-step-panel="1">
+      <h3>Langkah 1: Pilihan Durasi Detik &amp; Langkah Detik</h3>
+      <div class="grid-3">
+        <label>
+          Pilihan Durasi (45 dtk s.d. 10 mnt):
+          <select id="durationPresetSelect">
+            <option value="45">45 detik (00:45)</option>
+            <option value="50">50 detik (00:50)</option>
+            <option value="60" selected>60 detik / 1 menit (01:00)</option>
+            <option value="90">90 detik / 1,5 menit (01:30)</option>
+            <option value="120">120 detik / 2 menit (02:00)</option>
+            <option value="180">180 detik / 3 menit (03:00)</option>
+            <option value="300">300 detik / 5 menit (05:00)</option>
+            <option value="450">450 detik / 7,5 menit (07:30)</option>
+            <option value="600">600 detik / 10 menit (10:00)</option>
+            <option value="custom">Custom Detik...</option>
+          </select>
+        </label>
 
-        <div class="sub-box" style="margin-bottom:12px;">
-          <strong style="color:#38bdf8; font-size:0.82rem; display:block; margin-bottom:6px;">
-            🚀 Jalur Cepat Hybrid (Alternatif Pakai Google Flow / ChatGPT / TTS Per Scene):
-          </strong>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-secondary btn-sm" onclick="copyAllPrompts()">📋 Salin Semua Prompt</button>
-            <button type="button" class="btn-secondary btn-sm" onclick="exportPromptsTxt()">📄 Unduh Prompts (.txt)</button>
-            <button type="button" class="btn-secondary btn-sm" onclick="window.open('https://labs.google/fx/tools/flow', '_blank')">🌐 Buka Google Flow</button>
-            <label class="btn-secondary btn-sm" style="margin:0; cursor:pointer; border-color:var(--accent); color:var(--accent);">
-              📂 Upload Gambar Massal (Pilih Banyak)
-              <input type="file" id="batchImgUpload" accept="image/*" multiple style="display:none;" onchange="handleBatchImageUpload(event)" />
-            </label>
-          </div>
-        </div>
+        <label>
+          Durasi Detik (5 – 600 detik):
+          <input type="number" id="targetSecondsInput" min="5" max="600" step="1" value="60" />
+        </label>
 
-        <div class="scene-grid" id="sceneGrid">
-          <div style="color:#94a3b8; font-size:0.86rem; grid-column:1/-1; text-align:center; padding:30px;">
-            Belum ada scene. Buat naskah terlebih dahulu di Langkah 2.
-          </div>
-        </div>
-
-        <button class="btn-primary" style="margin-top:12px;" onclick="goStep(4)">Lanjut ke Langkah 4: Musik Sosmed, Efek & Render MP4 ➡️</button>
+        <label>
+          Kelipatan / Interval Detik:
+          <select id="secondStepSelect">
+            <option value="1">Tiap 1 detik (detail per detik)</option>
+            <option value="5" selected>Tiap 5 detik</option>
+            <option value="10">Tiap 10 detik</option>
+            <option value="15">Tiap 15 detik</option>
+            <option value="30">Tiap 30 detik</option>
+          </select>
+        </label>
       </div>
 
-      <!-- LANGKAH 4 -->
-      <div class="tab-content" id="step-4">
-        <h2>4 • Auto-Motion, Musik Gaya Sosmed, SFX, Subtitle & Render</h2>
+      <p id="step1InfoText">Total: 60 detik (01:00) • Interval: tiap 5 detik</p>
 
-        <h3>✨ Auto-Motion & Efek Otomatis Video</h3>
-        <div class="checkbox-group">
-          <label class="chk-item"><input type="checkbox" id="chkZoom" checked /> Auto-Motion Kamera (Zoom/Pan)</label>
-          <label class="chk-item"><input type="checkbox" id="chkProgress" checked /> Progress Bar di Atas Layar</label>
-          <label class="chk-item"><input type="checkbox" id="chkVignette" checked /> Efek Film & Vignette Suasana</label>
-          <label class="chk-item"><input type="checkbox" id="chkFollowCta" checked /> Ajakan FOLLOW di 3 Detik Terakhir</label>
-        </div>
-
-        <h3>🎵 Musik Gaya TikTok / YouTube Music / YouTube & Auto-SFX AI</h3>
-        <div class="sub-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-            <label style="margin:0; display:flex; align-items:center; gap:7px; cursor:pointer; color:#38bdf8;">
-              <input type="checkbox" id="chkAutoSfx" checked style="width:auto; margin:0;" />
-              <span>Aktifkan Auto-SFX AI Per Scene</span>
-            </label>
-            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-              <label style="margin:0; display:flex; align-items:center; gap:5px; cursor:pointer; font-size:0.78rem; color:#cbd5e1;">
-                <input type="checkbox" id="chkSubPop" style="width:auto; margin:0;" />
-                <span>SFX Pop per Subtitle</span>
-              </label>
-              <label style="margin:0; display:flex; align-items:center; gap:5px; cursor:pointer; font-size:0.78rem; color:#cbd5e1;">
-                <input type="checkbox" id="chkOutroChime" checked style="width:auto; margin:0;" />
-                <span>SFX Chime di Akhir / CTA</span>
-              </label>
-              <button type="button" class="btn-secondary btn-sm" onclick="applySmartAutoSfxAI()">✨ Auto-Motion & SFX AI (1-Klik)</button>
-            </div>
-          </div>
-
-          <div class="grid-3">
-            <div>
-              <label>Preset Musik (TikTok / YT Music / YT)</label>
-              <select id="aiBgmPreset" onchange="handleMusicPresetChange()">
-                <option value="auto" selected>🤖 Otomatis Sesuai Naskah</option>
-                <option value="sneaky_satire">🎭 TikTok / Shorts Satir Jenaka</option>
-                <option value="tiktok_upbeat">🔥 TikTok Trend Upbeat & Enerjik</option>
-                <option value="yt_lofi">🎧 YouTube Music Lo-Fi & Santai</option>
-                <option value="yt_doc">🎬 YouTube Dokumenter & Sinematik</option>
-                <option value="mystery">🕵️ Misteri & Ketegangan</option>
-              </select>
-            </div>
-            <div>
-              <label>Upload Musik (.mp3/.wav)</label>
-              <input type="file" id="bgmUpload" accept="audio/*" style="padding:6px; margin-bottom:6px;" onchange="handleBgmUpload(event)" />
-            </div>
-            <div>
-              <label>Volume Musik (<span id="bgmVolVal">22</span>%)</label>
-              <input type="range" id="bgmVol" min="5" max="80" value="22" oninput="document.getElementById('bgmVolVal').textContent=this.value" />
-              <label style="font-size:0.75rem;"><input type="checkbox" id="chkAutoDuck" checked /> Auto-ducking saat moderator bicara</label>
-            </div>
-          </div>
-
-          <div id="musicRefHint" style="font-size:0.75rem; color:#94a3b8; background:#0b1120; border:1px solid #1e293b; border-radius:8px; padding:8px; margin-bottom:8px;">
-            💡 Tips Musik: Pilih preset nuansa di kiri atau unggah file musik (`.mp3`/`.wav`) dari koleksi lagu bebas hak cipta / YouTube Audio Library agar tercampur otomatis ke dalam berkas `.mp4`.
-          </div>
-
-          <div style="border-top:1px solid #253454; padding-top:8px; margin-top:4px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-            <label style="margin:0; font-size:0.76rem; color:#94a3b8;">
-              📁 Upload SFX Favorit Sendiri (Opsional):
-              <input type="file" id="customSfxUpload" accept="audio/*" style="width:auto; display:inline-block; padding:4px; margin:0 0 0 6px; font-size:0.74rem;" onchange="handleCustomSfxUpload(event)" />
-            </label>
-            <span id="customSfxInfo" style="font-size:0.74rem; color:#4ade80;"></span>
-            <select id="speechRate" style="width:auto; margin:0 0 0 auto; padding:6px 8px; font-size:0.78rem;">
-              <option value="0.92">Suara Santai (0.92x)</option>
-              <option value="1.05" selected>Suara Normal (1.05x)</option>
-              <option value="1.18">Suara Cepat Shorts (1.18x)</option>
-            </select>
-          </div>
-        </div>
-
-        <h3>💬 Tampilan Subtitle Dinamis (Sorot Kata Aktif)</h3>
-        <div class="sub-box">
-          <div class="grid-3">
-            <div>
-              <label><input type="checkbox" id="chkSubtitle" checked /> Aktifkan Subtitle</label>
-              <select id="subWordsPerChunk" onchange="previewSampleStyle()">
-                <option value="2">2 Kata per Tampilan</option>
-                <option value="3" selected>3 Kata per Tampilan</option>
-                <option value="5">5 Kata per Tampilan</option>
-                <option value="99">1 Kalimat Penuh</option>
-              </select>
-            </div>
-            <div>
-              <label>Jenis Huruf (Font)</label>
-              <select id="subFont" onchange="previewSampleStyle()">
-                <option value="Impact, sans-serif">Impact (Tebal Viral)</option>
-                <option value="'Arial Black', sans-serif" selected>Arial Black</option>
-                <option value="'Segoe UI', sans-serif">Segoe UI Modern</option>
-                <option value="Georgia, serif">Georgia Klasik</option>
-              </select>
-            </div>
-            <div>
-              <label>Ukuran Teks (<span id="subSizeVal">100</span>%)</label>
-              <input type="range" id="subSize" min="60" max="150" value="100" oninput="document.getElementById('subSizeVal').textContent=this.value; previewSampleStyle();" />
-            </div>
-          </div>
-
-          <div class="grid-3">
-            <div>
-              <label>Warna Teks Utama</label>
-              <input type="color" id="subColorMain" value="#ffffff" onchange="previewSampleStyle()" />
-            </div>
-            <div>
-              <label>Warna Kata Diucapkan</label>
-              <input type="color" id="subColorActive" value="#facc15" onchange="previewSampleStyle()" />
-            </div>
-            <div>
-              <label>Posisi Subtitle (9 Titik)</label>
-              <div class="pos-grid" id="subPosGrid"></div>
-            </div>
-          </div>
-          <div style="display:flex; gap:14px; font-size:0.8rem; color:#cbd5e1;">
-            <label><input type="checkbox" id="subUppercase" checked onchange="previewSampleStyle()" /> Huruf Besar (KAPITAL)</label>
-            <label><input type="checkbox" id="subBgBox" onchange="previewSampleStyle()" /> Latar Belakang Gelap</label>
-          </div>
-        </div>
-
-        <h3>💧 Watermark Username Sosmed</h3>
-        <div class="sub-box">
-          <div class="grid-3">
-            <div>
-              <label><input type="checkbox" id="chkWatermark" checked /> Pasang Watermark</label>
-              <input type="text" id="wmText" value="@pratama_talk" placeholder="@username" oninput="previewSampleStyle()" />
-            </div>
-            <div>
-              <label>Transparansi (<span id="wmAlphaVal">75</span>%)</label>
-              <input type="range" id="wmAlpha" min="20" max="100" value="75" oninput="document.getElementById('wmAlphaVal').textContent=this.value; previewSampleStyle();" />
-            </div>
-            <div>
-              <label>Posisi Watermark</label>
-              <div class="pos-grid" id="wmPosGrid"></div>
-            </div>
-          </div>
-        </div>
-
-        <h3>📦 Format File & Ekspor Video</h3>
-        <div class="sub-box">
-          <div class="grid-2" style="align-items:center;">
-            <div>
-              <label style="margin-bottom:4px;">Format Ekspor Video</label>
-              <select id="exportFormat" style="margin:0;">
-                <option value="mp4" selected>MP4 (.mp4 — Laptop & HP)</option>
-              </select>
-            </div>
-            <div style="font-size:0.78rem; color:#94a3b8; line-height:1.4;">
-              <span id="mp4SupportBadge">Mengecek dukungan MP4 browser...</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid-2" style="margin-top:10px;">
-          <button class="btn-warning" id="btnPreview" onclick="startOrResumePreview(false)">▶️ Putar Pratinjau Lengkap</button>
-          <button class="btn-success" id="btnRecord" onclick="startOrResumePreview(true)">⏺️ Render & Download Video (.mp4)</button>
-        </div>
-      </div>
-
+      <label>
+        Naskah Narasi Utama (Sumber Teks Per Detik):
+        <textarea id="masterNarrationInput" rows="4" placeholder="Tulis naskah narasi utama di sini. Pembagian detik akan mengikuti panjang audio narator yang di-upload di Langkah 2."></textarea>
+      </label>
     </div>
 
-    <div class="panel preview-sticky">
-      <div class="status-bar" id="statusBox">Selamat datang di Pratama Content Studio Ultimate. Klik Mulai untuk memutar pratinjau.</div>
-      <div class="preview-top-meta">
-        <label style="margin:0;">Layar Pratinjau Studio</label>
-        <span class="timer-badge" id="videoTimerBadge">00:00 / 00:00</span>
-      </div>
-      <canvas id="videoCanvas" width="720" height="1280"></canvas>
-      <div class="studio-player-controls">
-        <button type="button" class="btn-primary btn-sm" id="btnStudioStart" onclick="startOrResumePreview(false)">▶️ Mulai Video</button>
-        <button type="button" class="btn-secondary btn-sm" id="btnStudioPause" onclick="togglePausePreview()">⏸️ Jeda / Stop</button>
-        <button type="button" class="btn-secondary btn-sm" id="btnStudioReset" onclick="resetPreviewStudio()" title="Ulang dari Awal">⏮️ Ulang</button>
-      </div>
+    <!-- LANGKAH 2: Audio Narator Utama (Sumber Kebenaran Detik 00:00 -> Akhir) -->
+    <div class="step-panel" data-step-panel="2" style="display:none;">
+      <h3>Langkah 2: Upload Audio Narator Utama (Acuan Detik)</h3>
 
-      <div id="savedVideoBar" style="display:none; width:100%; margin-top:8px; background:#060913; border:1px solid #253454; border-radius:10px; padding:8px;">
-        <div id="savedVideoMeta" style="font-size:0.74rem; color:#4ade80; margin-bottom:6px;">🎬 Video hasil render tersimpan di browser</div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-          <button type="button" class="btn-secondary btn-sm" onclick="playSavedRenderVideo()">▶️ Putar Video</button>
-          <button type="button" class="btn-secondary btn-sm" onclick="downloadSavedRenderVideo()">⬇️ Unduh Ulang</button>
+      <div class="card-box">
+        <h4>Upload File Audio Narator (.mp3 / .wav)</h4>
+        <div class="toolbar-row">
+          <input type="file" id="narratorAudioFileInput" accept="audio/*" />
+          <button type="button" id="playNarratorAudioBtn">Putar Audio Narator</button>
+          <button type="button" id="syncSecondsToAudioBtn">Kunci Durasi ke Detik Audio</button>
         </div>
-        <video id="savedVideoPlayer" controls style="display:none; width:100%; margin-top:8px; border-radius:8px; background:#000;"></video>
+        <p id="narratorAudioMetaText">Belum ada file audio narator terpasang. Menggunakan durasi Langkah 1 (60 detik).</p>
+        <audio id="narratorAudioPlayer" controls style="width:100%;margin-top:8px;"></audio>
+      </div>
+
+      <div class="card-box">
+        <h4>Tes Tempo Suara Browser (Opsional — Hanya Cek Tempo)</h4>
+        <div class="grid-3">
+          <label>
+            Kecepatan (Rate): <span id="rateLabel">1.05</span>x
+            <input type="range" id="rateSlider" min="0.7" max="1.6" step="0.05" value="1.05" />
+          </label>
+          <label>
+            Volume: <span id="volLabel">100</span>%
+            <input type="range" id="volSlider" min="0" max="1" step="0.05" value="1" />
+          </label>
+          <label>
+            Pitch: <span id="pitchLabel">1.00</span>
+            <input type="range" id="pitchSlider" min="0.7" max="1.4" step="0.05" value="1" />
+          </label>
+        </div>
+        <button type="button" id="testBrowserTtsBtn">Tes Baca Naskah (Browser TTS)</button>
       </div>
     </div>
-  </div>
 
-  <div class="history-modal-backdrop" id="historyModal">
-    <div class="history-modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2 style="margin:0;">📂 Riwayat Proyek Tersimpan</h2>
-        <button type="button" class="btn-secondary btn-sm" onclick="closeHistoryModal()">✖ Tutup</button>
+    <!-- LANGKAH 3: Agenda Per Detik (Tanpa Audio Terpisah Per Scene) -->
+    <div class="step-panel" data-step-panel="3" style="display:none;">
+      <h3>Langkah 3: Agenda Per Detik (Mengikuti Detik Audio Narator)</h3>
+      <p id="timelinePointerText">Posisi Detik Audio: 00:00 / 01:00</p>
+
+      <div class="card-box">
+        <h4>Catatan Visual / Aksi pada Detik Tertentu</h4>
+        <div class="grid-3">
+          <label>
+            Pilih Detik (Mulai dari 0):
+            <select id="agendaSecondSelect"></select>
+          </label>
+          <label style="grid-column: span 2;">
+            Catatan Adegan / Visual pada Detik Ini:
+            <input type="text" id="agendaNoteInput" placeholder="Contoh: Detik 00:00 muncul judul, detik 00:12 Pak Budi bereaksi..." />
+          </label>
+        </div>
+        <button type="button" id="saveAgendaNoteBtn">Simpan Catatan Detik</button>
       </div>
-      <div id="historyListContainer"></div>
+
+      <div id="secondsTimelineList" class="second-list"></div>
     </div>
-  </div>
 
-<script>
-  const IDEA_BANK = [
-    { cat: 'misteri', text: 'Kenapa Waktu Terasa Lebih Cepat Saat Kita Dewasa?' },
-    { cat: 'misteri', text: '3 Tempat di Bumi yang Dilarang Keras Dikunjungi Manusia' },
-    { cat: 'sejarah', text: 'Seperti Apa Kehidupan Sehari-hari Prajurit Kerajaan Majapahit?' },
-    { cat: 'sejarah', text: 'Bagaimana Manusia Purba Pertama Kali Membuat Roti?' },
-    { cat: 'islami', text: 'Kisah Nabi Yusuf: Dari Dasar Sumur Menuju Istana Mesir' },
-    { cat: 'islami', text: 'Ilmuwan Muslim Penemu Kamera dan Optik Pertama di Dunia' },
-    { cat: 'horor', text: 'Misteri Penghuni Kamar Kos Nomor 13 yang Selalu Terkunci' },
-    { cat: 'horor', text: 'KKN di Desa Terpencil yang Tidak Pernah Ada di Peta' },
-    { cat: 'unik', text: 'Drama Dapur: Mangga Ditinggal Nikah oleh Pisang' },
-    { cat: 'unik', text: 'Apa yang Dilakukan Kucing Saat Rumah Sedang Kosong?' }
-  ];
+    <!-- LANGKAH 4: Pustaka BGM & SFX Global -->
+    <div class="step-panel" data-step-panel="4" style="display:none;">
+      <h3>Langkah 4: Pustaka BGM &amp; SFX Global</h3>
+      <div class="card-box">
+        <h4>Simpan BGM / SFX ke Pustaka Lokal (IndexedDB)</h4>
+        <div class="toolbar-row">
+          <input type="file" id="globalAudioUploadInput" accept="audio/*" multiple />
+          <select id="globalAudioCategorySelect" style="width:auto;">
+            <option value="bgm">BGM</option>
+            <option value="sfx">SFX</option>
+          </select>
+          <button type="button" id="saveGlobalAudioBtn">Simpan ke Pustaka</button>
+        </div>
+        <ul id="savedAudioList"></ul>
 
-  const VISUAL_STYLES = [
-    { id: 'pixar', name: '3D Kartun Pixar-like', desc: 'Animasi 3D ekspresif, pencahayaan sinematik, warna cerah', prompt: '3D Disney Pixar animation style, expressive characters, vibrant colors, cinematic lighting' },
-    { id: 'cel_anime', name: '2D Cel-Shaded Anime', desc: 'Bayangan blok tegas ala anime modern dengan warna kontras', prompt: '2D cel-shaded anime art style, crisp ink outlines, sharp cel shadows, expressive eyes, dynamic composition' },
-    { id: 'claymation', name: 'Claymation / Plastisin', desc: 'Tekstur tanah liat/plastisin stop-motion yang unik & taktil', prompt: 'Stop-motion claymation plastiline sculpture art style, visible fingerprint and clay texture, soft miniature studio lighting, charming characters' },
-    { id: 'voxel', name: '3D Plastik / Blok Voxel', desc: 'Gaya karakter mainan balok 3D miniatur yang viral di Shorts', prompt: '3D stylized voxel block toy character animation style, miniature diorama world, studio lighting' },
-    { id: 'stickman', name: 'Stickman / Orang Lidi', desc: 'Karakter orang lidi ekspresif dengan aksi cepat & jelas', prompt: 'Expressive stickman figure animation art style, bold black ink lines, simple clean background, dynamic comedic poses, high contrast' },
-    { id: 'minecraft', name: 'Gaya Minecraft', desc: 'Dunia kotak-kotak bertekstur piksel khas game blok', prompt: 'Minecraft blocky pixel textured 3D world and characters, cubic environment, bright daylight lighting, game parody style' },
-    { id: 'roblox', name: 'Gaya Roblox', desc: 'Avatar karakter 3D bergaya game Roblox yang ekspresif', prompt: 'Roblox 3D blocky avatar character style, bright colorful game environment, expressive face, fun action scene' },
-    { id: 'doc', name: 'Dokumenter Sinematik', desc: 'Realistis dramatis seperti film dokumenter sejarah/alam', prompt: 'Cinematic realistic documentary photography, dramatic lighting, ultra detailed, 8k' },
-    { id: 'anime', name: 'Ilustrasi Anime Modern', desc: 'Gaya visual anime detail dengan langit & cahaya estetik', prompt: 'Anime illustration style, Makoto Shinkai aesthetic, detailed background, dramatic light' },
-    { id: 'islami', name: 'Sejarah & Nuansa Islami', desc: 'Ilustrasi epik peradaban klasik, gurun keemasan & arsitektur', prompt: 'Epic Islamic golden age historical illustration, warm golden hour sunlight, majestic architecture, painterly' },
-    { id: 'horor', name: 'Horor & Misteri Gelap', desc: 'Suasana kabut malam, bayangan dramatis, nuansa mencekam', prompt: 'Dark eerie horror mystery style, foggy night, moody cold lighting, dramatic shadows' },
-    { id: 'komik', name: 'Komik / Webtoon Digital', desc: 'Garis tegas modern dengan pewarnaan dramatis', prompt: 'Modern webtoon digital comic art style, clean lineart, dramatic shading' },
-    { id: 'lukisan', name: 'Lukisan Minyak Klasik', desc: 'Gaya lukisan museum untuk mitologi dan kisah kuno', prompt: 'Classical museum oil painting style, rich brushstrokes, dramatic chiaroscuro lighting' },
-    { id: 'pixel_retro', name: 'Retro Pixel Art 16-Bit', desc: 'Tampilan piksel klasik ala game retro yang penuh nostalgia', prompt: '16-bit retro pixel art game style, crisp pixel sprites, nostalgic arcade color palette, detailed pixel scenery' },
-    { id: 'chibi', name: 'Chibi / Kartun Kepala Besar', desc: 'Karakter lucu berkepala besar dengan ekspresi jenaka', prompt: 'Cute chibi cartoon character style, big head small body proportions, expressive face, bright cheerful colors, clean lighting' },
-    { id: 'papercraft', name: 'Papercraft / Diorama Kertas', desc: 'Lapisan potongan kertas & lipatan 3D yang unik', prompt: 'Layered papercraft diorama art style, cut paper textures, depth shadows, handcrafted miniature scene, studio light' },
-    { id: 'noir_bw', name: 'Noir / Komik Hitam Putih', desc: 'Kontras hitam-putih tajam untuk nuansa misteri & detektif', prompt: 'Black and white noir comic art style, high contrast ink shadows, dramatic rim light, mystery detective atmosphere' },
-    { id: 'watercolor', name: 'Cat Air / Watercolor', desc: 'Sapuan cat air lembut dengan nuansa artistik & tenang', prompt: 'Soft watercolor painting style, gentle paint washes, textured paper grain, dreamy artistic lighting' },
-    { id: 'cyberpunk', name: 'Cyberpunk / Neon Futuristik', desc: 'Kota malam futuristik dengan cahaya neon biru & ungu', prompt: 'Cyberpunk sci-fi futuristic city style, glowing neon blue and magenta lights, rain reflections, cinematic night atmosphere' },
-    { id: 'nusantara', name: 'Wayang & Ilustrasi Nusantara', desc: 'Ornamen klasik Nusantara & siluet dramatis yang khas', prompt: 'Modern Indonesian Nusantara traditional illustration style, intricate batik and wayang motifs, warm golden dramatic lighting' },
-    { id: 'lowpoly', name: 'Low-Poly 3D Geometris', desc: 'Bentuk 3D bersudut minimalis & bersih untuk edukasi/simulasi', prompt: 'Stylized low-poly 3D geometric art style, clean faceted shapes, soft global illumination, modern minimalist aesthetic' },
-    { id: 'flat_vector', name: 'Flat Vector Edukasi', desc: 'Ilustrasi datar warna cerah ala video infografis modern', prompt: 'Clean flat vector motion graphic illustration style, bold geometric shapes, vibrant color palette, minimalist educational art' },
-    { id: 'unreal_cgi', name: '3D Unreal Engine / CGI Realistis', desc: 'Render 3D ultra-detail sinematik untuk simulasi What If', prompt: 'Hyper-realistic 3D Unreal Engine 5 CGI render, photorealistic textures, dramatic volumetric lighting, blockbuster movie quality' },
-    { id: 'street_art', name: 'Graffiti / Street Art', desc: 'Gaya mural jalanan penuh warna ekspresif & energik', prompt: 'Vibrant urban graffiti street art illustration style, bold spray paint textures, dynamic perspective, energetic colors' }
-  ];
+        <div class="grid-3" style="margin-top:12px;">
+          <label>
+            BGM Utama Video:
+            <select id="selectedBgmSelect"></select>
+          </label>
+          <label>
+            SFX Utama Video:
+            <select id="selectedSfxSelect"></select>
+          </label>
+          <div style="display:flex;align-items:flex-end;gap:8px;margin-bottom:10px;">
+            <button type="button" id="previewBgmBtn">Tes BGM</button>
+            <button type="button" id="previewSfxBtn">Tes SFX</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
-  const SFX_LABELS = {
-    whoosh: '💨 Whoosh',
-    boom: '💥 Boom',
-    pop: '✨ Pop',
-    riser: '📈 Riser',
-    ding: '🔔 Ding',
-    shutter: '📷 Shutter',
-    glitch: '⚡ Glitch',
-    tension: '🎻 Tension'
-  };
+    <!-- LANGKAH 5: Ringkasan Detik & Export Video Ber-Audio -->
+    <div class="step-panel" data-step-panel="5" style="display:none;">
+      <h3>Langkah 5: Ringkasan Timeline Detik &amp; Export</h3>
+      <pre id="timelineSummaryBox"></pre>
+      <div class="toolbar-row">
+        <button type="button" id="copySummaryBtn">Salin Ringkasan Detik</button>
+        <button type="button" id="exportVideoWithNarratorBtn">Export Video + Audio Narator (.webm)</button>
+      </div>
+    </div>
 
-  const MUSIC_PRESET_HINTS = {
-    auto: 'Otomatis menyesuaikan suasana naskah (satir/jenaka, tren TikTok, lo-fi YouTube Music, dokumenter, atau misteri).',
-    sneaky_satire: 'Gaya Satir / Jenaka: cocok untuk komedi rapat, sindiran ringan, atau cerita tokoh jenaka.',
-    tiktok_upbeat: 'Gaya TikTok Trend: ketukan ceria & berenergi untuk fakta cepat atau cerita unik.',
-    yt_lofi: 'Gaya YouTube Music Lo-Fi: akord hangat & tenang untuk cerita malam, refleksi, atau santai.',
-    yt_doc: 'Gaya YouTube Dokumenter: harmoni luas & berwibawa untuk sejarah, sains, atau kisah epik.',
-    mystery: 'Gaya Misteri: nada tegang & atmosferik untuk kisah misteri atau horor.'
-  };
+    <p id="statusText"></p>
+  </section>
 
-  const HISTORY_STORAGE_KEY = 'pratama_project_history_v1';
-  const MAX_HISTORY_ITEMS = 10;
-  const VIDEO_DB_NAME = 'pratama_studio_video_db';
-  const VIDEO_STORE_NAME = 'rendered_videos';
+  <script>
+    const DB_NAME = "PratamaContentStudioTimelineDB";
+    const AUDIO_STORE = "audio_assets";
+    const STATE_KEY = "pratama_content_studio_seconds_v1";
 
-  let selectedStylePrompt = VISUAL_STYLES[0].prompt;
-  let scenes = [];
-  let uploadedAudioUrl = null;
-  let customSfxUrl = null;
-  let activeTestAudio = null;
-  let isPlaying = false;
-  let isPaused = false;
-  let abortPlaybackRequested = false;
-  let resumeSceneIndex = 0;
-  let resumeSceneProgress = 0;
-  let totalDurationSec = 0;
-  let currentElapsedSec = 0;
-  let hookGridPos = 1;
-  let subGridPos = 7;
-  let wmGridPos = 8;
-  let characters = [];
-  let latestRenderedBlob = null;
-  let latestRenderedFilename = '';
-  let activeProjectId = null;
-  let ffmpegInstance = null;
-  window.aiDetectedMood = 'yt_lofi';
+    let audioAssets = [];
+    let narratorAudioObjectUrl = null;
+    let previewPlayer = null;
 
-  const canvas = document.getElementById('videoCanvas');
-  const ctx = canvas.getContext('2d');
-  const apiKeyInput = document.getElementById('apiKey');
-  const polliKeyInput = document.getElementById('polliKey');
+    let studioState = {
+      durationSec: 60,
+      stepSec: 5,
+      masterNarration: "",
+      rate: 1.05,
+      volume: 1,
+      pitch: 1,
+      narratorFileName: "",
+      narratorDurationSec: null,
+      agendaNotes: {}, // key: detik (misal "0", "5", "10") -> catatan teks
+      selectedBgm: "",
+      selectedSfx: ""
+    };
 
-  function handleMusicPresetChange() {
-    const presetVal = document.getElementById('aiBgmPreset')?.value || 'auto';
-    if (presetVal !== 'auto') {
-      window.aiDetectedMood = presetVal;
-    }
-    const hintEl = document.getElementById('musicRefHint');
-    if (hintEl) {
-      hintEl.textContent = `💡 ${MUSIC_PRESET_HINTS[presetVal] || MUSIC_PRESET_HINTS.auto}`;
-    }
-  }
-
-  function handleBgmUpload(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const hintEl = document.getElementById('musicRefHint');
-    if (hintEl) {
-      hintEl.textContent = `🎵 Musik terpasang: ${file.name} (akan diputar & direkam ke MP4 dengan auto-ducking).`;
-    }
-    setStatus(`🎵 File musik "${file.name}" siap dipadukan dengan suara moderator per scene.`);
-  }
-
-  function startNewVideoProject(autoSaveCurrent = false) {
-    resetPreviewStudio();
-
-    const hasActiveWork = Boolean(
-      document.getElementById('topic').value.trim() ||
-      document.getElementById('fullScriptBox').value.trim() ||
-      scenes.length > 0
-    );
-
-    let wasAlreadySaved = false;
-    if (autoSaveCurrent && hasActiveWork) {
-      wasAlreadySaved = saveProjectLocal({ silent: true });
+    function setStatus(msg) {
+      document.getElementById("statusText").textContent = msg;
     }
 
-    activeProjectId = null;
-
-    scenes.forEach(sc => {
-      if (sc.audioUrl && sc.audioUrl.startsWith('blob:')) {
-        URL.revokeObjectURL(sc.audioUrl);
-      }
-    });
-    scenes = [];
-    document.getElementById('topic').value = '';
-    document.getElementById('fullScriptBox').value = '';
-    const partHookEl = document.getElementById('partHookText');
-    const titleHookEl = document.getElementById('titleHookText');
-    partHookEl.value = '';
-    partHookEl.dataset.manual = '';
-    titleHookEl.value = '';
-    titleHookEl.dataset.manual = '';
-    clearUploadedAudio();
-    characters = [];
-    addCharacterSlot();
-    renderSceneGrid();
-    updateEstimatedDurationBadge();
-    drawIdleScreen();
-    goStep(1);
-
-    if (autoSaveCurrent && hasActiveWork) {
-      setStatus(
-        wasAlreadySaved
-          ? '💾 Proyek lama sudah diperbarui tanpa duplikat. Proyek baru siap dimulai dari awal!'
-          : '💾 Proyek lama tersimpan ke Riwayat. Proyek baru siap dimulai dari awal!'
-      );
-    } else {
-      setStatus('➕ Proyek baru siap dimulai dari awal! Isi judul atau pilih ide di Langkah 1.');
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
     }
-  }
 
-  function openVideoDb() {
-    return new Promise((resolve, reject) => {
-      if (!window.indexedDB) return reject(new Error('IndexedDB tidak didukung'));
-      const req = indexedDB.open(VIDEO_DB_NAME, 1);
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        if (!db.objectStoreNames.contains(VIDEO_STORE_NAME)) {
-          db.createObjectStore(VIDEO_STORE_NAME, { keyPath: 'id' });
-        }
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error || new Error('Gagal membuka IndexedDB'));
-    });
-  }
-
-  function updateSavedVideoBar(filename, bytesSize = 0, savedAt = '') {
-    const bar = document.getElementById('savedVideoBar');
-    const meta = document.getElementById('savedVideoMeta');
-    if (!bar || !meta) return;
-    const mb = bytesSize ? ` (${(bytesSize / (1024 * 1024)).toFixed(1)} MB)` : '';
-    const timeTxt = savedAt ? ` • ${savedAt}` : '';
-    meta.textContent = `🎬 Tersimpan: ${filename}${mb}${timeTxt}`;
-    bar.style.display = 'block';
-  }
-
-  async function saveRenderedVideoToDb(blob, filename) {
-    latestRenderedBlob = blob;
-    latestRenderedFilename = filename;
-    updateSavedVideoBar(filename, blob.size, new Date().toLocaleString('id-ID'));
-
-    try {
-      const db = await openVideoDb();
-      const tx = db.transaction(VIDEO_STORE_NAME, 'readwrite');
-      const store = tx.objectStore(VIDEO_STORE_NAME);
-      store.put({
-        id: 'latest_render',
-        blob: blob,
-        filename: filename,
-        savedAt: new Date().toLocaleString('id-ID')
-      });
-      await new Promise((resolve, reject) => {
-        tx.oncomplete = resolve;
-        tx.onerror = () => reject(tx.error);
-      });
-    } catch (e) {
-      console.warn('Gagal menyimpan blob video ke IndexedDB:', e);
-    }
-  }
-
-  async function loadLatestRenderedVideoFromDb() {
-    try {
-      const db = await openVideoDb();
-      const tx = db.transaction(VIDEO_STORE_NAME, 'readonly');
-      const store = tx.objectStore(VIDEO_STORE_NAME);
-      const req = store.get('latest_render');
-      const record = await new Promise((resolve, reject) => {
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(AUDIO_STORE)) {
+            db.createObjectStore(AUDIO_STORE, { keyPath: "name" });
+          }
+        };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });
-      if (record && record.blob) {
-        latestRenderedBlob = record.blob;
-        latestRenderedFilename = record.filename || 'pratama-studio.mp4';
-        updateSavedVideoBar(latestRenderedFilename, record.blob.size, record.savedAt);
-      }
-    } catch (e) {
-      console.warn('Gagal memuat video dari IndexedDB:', e);
-    }
-  }
-
-  function playSavedRenderVideo() {
-    if (!latestRenderedBlob) return alert('Belum ada video tersimpan di browser.');
-    const player = document.getElementById('savedVideoPlayer');
-    if (!player) return;
-    if (player.src && player.src.startsWith('blob:')) {
-      URL.revokeObjectURL(player.src);
-    }
-    player.src = URL.createObjectURL(latestRenderedBlob);
-    player.style.display = 'block';
-    player.play().catch(() => {});
-  }
-
-  function downloadSavedRenderVideo() {
-    if (!latestRenderedBlob) return alert('Belum ada video tersimpan di browser.');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(latestRenderedBlob);
-    a.download = latestRenderedFilename || `pratama-studio-${Date.now()}.mp4`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-  }
-
-  loadLatestRenderedVideoFromDb();
-
-  async function convertBlobToMp4(inputBlob) {
-    try {
-      const ffmpegMod = window.FFmpegWASM || window.FFmpeg;
-      const utilMod = window.FFmpegUtil;
-      if (!ffmpegMod || !utilMod) {
-        throw new Error('Modul FFmpeg belum termuat');
-      }
-
-      if (!ffmpegInstance) {
-        const { FFmpeg } = ffmpegMod;
-        ffmpegInstance = new FFmpeg();
-        await ffmpegInstance.load();
-      }
-
-      const { fetchFile } = utilMod;
-      const inputName = 'input_rec.webm';
-      const outputName = 'output_final.mp4';
-
-      await ffmpegInstance.writeFile(inputName, await fetchFile(inputBlob));
-      await ffmpegInstance.exec([
-        '-i', inputName,
-        '-c:v', 'libx264',
-        '-preset', 'ultrafast',
-        '-pix_fmt', 'yuv420p',
-        '-c:a', 'aac',
-        '-b:a', '128k',
-        '-movflags', '+faststart',
-        outputName
-      ]);
-
-      const mp4Data = await ffmpegInstance.readFile(outputName);
-      try {
-        await ffmpegInstance.deleteFile(inputName);
-        await ffmpegInstance.deleteFile(outputName);
-      } catch (cleanupErr) {}
-
-      return new Blob([mp4Data.buffer], { type: 'video/mp4' });
-    } catch (err) {
-      console.warn('Konversi FFmpeg gagal, mengembalikan blob asli:', err);
-      return inputBlob;
-    }
-  }
-
-  function getBestRecorderConfig() {
-    const mp4Candidates = [
-      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-      'video/mp4;codecs=avc1,mp4a.40.2',
-      'video/mp4;codecs=h264,aac',
-      'video/mp4'
-    ];
-    const webmCandidates = [
-      'video/webm;codecs=vp9,opus',
-      'video/webm;codecs=vp8,opus',
-      'video/webm'
-    ];
-
-    if (typeof MediaRecorder !== 'undefined') {
-      for (const mime of mp4Candidates) {
-        if (MediaRecorder.isTypeSupported(mime)) {
-          return { mimeType: mime, ext: 'mp4', isNativeMp4: true };
-        }
-      }
-      for (const mime of webmCandidates) {
-        if (MediaRecorder.isTypeSupported(mime)) {
-          return { mimeType: mime, ext: 'webm', isNativeMp4: false };
-        }
-      }
-    }
-    return { mimeType: '', ext: 'webm', isNativeMp4: false };
-  }
-
-  function updateExportFormatUI() {
-    const badgeEl = document.getElementById('mp4SupportBadge');
-    const recBtn = document.getElementById('btnRecord');
-    if (!badgeEl || !recBtn) return;
-
-    const cfg = getBestRecorderConfig();
-    recBtn.textContent = '⏺️ Render & Download Video (.mp4)';
-    if (cfg.isNativeMp4) {
-      badgeEl.innerHTML = '✅ <b>MP4 Langsung Aktif</b> (H.264/AAC siap dibuka di laptop & HP).';
-      badgeEl.style.color = '#4ade80';
-    } else {
-      badgeEl.innerHTML = '🔄 <b>Auto-Konversi ke .mp4</b> (direkam lalu dikonversi ke MP4 + audio di browser).';
-      badgeEl.style.color = '#38bdf8';
-    }
-  }
-  updateExportFormatUI();
-
-  if (localStorage.getItem('gemini_api_key')) {
-    apiKeyInput.value = localStorage.getItem('gemini_api_key');
-  }
-  apiKeyInput.addEventListener('change', () => {
-    localStorage.setItem('gemini_api_key', apiKeyInput.value.trim());
-  });
-
-  const savedPolli = localStorage.getItem('polli_api_key') || 'sk_ksEaNkn49GncDYFe1ZPwLY3zKsDmJCwo';
-  polliKeyInput.value = savedPolli;
-  localStorage.setItem('polli_api_key', savedPolli);
-  polliKeyInput.addEventListener('change', () => {
-    localStorage.setItem('polli_api_key', polliKeyInput.value.trim());
-  });
-
-  function setStatus(msg) { document.getElementById('statusBox').textContent = msg; }
-
-  function togglePartControls() {
-    const usePart = document.getElementById('chkUsePart').checked;
-    document.getElementById('partNumberWrap').style.display = usePart ? 'inline-flex' : 'none';
-    syncHookPreview();
-  }
-
-  function syncHookPreview() {
-    const usePart = document.getElementById('chkUsePart').checked;
-    const rawTopic = document.getElementById('topic').value.trim();
-    const partNum = String(parseInt(document.getElementById('partNumber').value || '1', 10)).padStart(2, '0');
-    const partHookEl = document.getElementById('partHookText');
-    const titleHookEl = document.getElementById('titleHookText');
-
-    if (usePart) {
-      if (!partHookEl.dataset.manual) {
-        partHookEl.value = `PART ${partNum} • SERU`;
-      }
-    } else if (!partHookEl.dataset.manual) {
-      partHookEl.value = '';
     }
 
-    if (rawTopic && !titleHookEl.dataset.manual) {
-      titleHookEl.value = rawTopic.toUpperCase();
-    }
-    previewSampleStyle();
-  }
-
-  document.getElementById('partHookText').addEventListener('input', function() {
-    this.dataset.manual = this.value.trim() ? '1' : '';
-  });
-  document.getElementById('titleHookText').addEventListener('input', function() {
-    this.dataset.manual = this.value.trim() ? '1' : '';
-  });
-
-  function resetHookStyle() {
-    hookGridPos = 1;
-    document.getElementById('hookDurationSec').value = '0';
-    document.getElementById('hookFont').value = "'Arial Black', sans-serif";
-    document.getElementById('partBadgeColor').value = '#0284c7';
-    document.getElementById('titleHookColor').value = '#fde047';
-    document.getElementById('hookSize').value = '100';
-    document.getElementById('hookSizeVal').textContent = '100';
-    document.getElementById('hookBgBox').checked = false;
-    document.querySelectorAll('#hookPosGrid .pos-cell').forEach((el, idx) => el.classList.toggle('active', idx === hookGridPos));
-    previewSampleStyle();
-    setStatus('↺ Gaya Hook Part & Judul dikembalikan ke pengaturan awal.');
-  }
-
-  function copyHookOverlayText() {
-    const pHook = document.getElementById('partHookText').value.trim();
-    const tHook = document.getElementById('titleHookText').value.trim();
-    const combined = [pHook, tHook].filter(Boolean).join('\n');
-    if (!combined) return alert('Belum ada teks hook Part atau Judul!');
-    navigator.clipboard.writeText(combined);
-    setStatus('📋 Hook Part & Judul estetik disalin untuk ditempel saat editing!');
-  }
-
-  function formatTimeSec(sec) {
-    const safeSec = Math.max(0, Math.floor(sec || 0));
-    const mins = Math.floor(safeSec / 60);
-    const rem = safeSec % 60;
-    return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
-  }
-
-  function updateTimerDisplay(currSec, totSec) {
-    document.getElementById('videoTimerBadge').textContent = `${formatTimeSec(currSec)} / ${formatTimeSec(totSec)}`;
-  }
-
-  function getSceneTimingSummary() {
-    let cursorSec = 0;
-    return scenes.map((sc, idx) => {
-      const startSec = cursorSec;
-      const customDurSec = parseFloat(sc.targetSec || '0');
-      const durSec = (sc.audioDurationSec && sc.audioDurationSec > 0)
-        ? sc.audioDurationSec
-        : (customDurSec >= 2 ? customDurSec : estimateSceneDurationMs(sc) / 1000);
-      cursorSec += durSec;
-      const endSec = cursorSec;
-      const sourceLabel = sc.audioDurationSec
-        ? 'Audio Moderator'
-        : (customDurSec >= 2 ? 'Manual' : 'Estimasi');
-      return {
-        index: idx,
-        startSec,
-        endSec,
-        durSec,
-        sourceLabel
-      };
-    });
-  }
-
-  function updateSceneTargetDuration(idx, val) {
-    if (!scenes[idx]) return;
-    const num = parseFloat(val);
-    scenes[idx].targetSec = (!isNaN(num) && num >= 2) ? num : 0;
-    updateEstimatedDurationBadge();
-    renderSceneGrid();
-  }
-
-  function estimateSceneDurationMs(scene) {
-    const customSec = parseFloat(scene?.targetSec || '0');
-    if (scene?.audioDurationSec && scene.audioDurationSec > 0) {
-      return Math.round(scene.audioDurationSec * 1000);
-    }
-    if (customSec >= 2) {
-      return Math.round(customSec * 1000);
-    }
-    return Math.max(3200, (scene?.narration || '').length * 75);
-  }
-
-  function updateEstimatedDurationBadge() {
-    if (isPlaying) return;
-    if (scenes.length > 0) {
-      const timing = getSceneTimingSummary();
-      const estTotalSec = timing.length > 0 ? timing[timing.length - 1].endSec : 0;
-      totalDurationSec = estTotalSec;
-      updateTimerDisplay(currentElapsedSec, totalDurationSec);
-      return;
-    }
-    const count = parseInt(document.getElementById('sceneCount')?.value || '6');
-    const approxSec = count * 7;
-    totalDurationSec = approxSec;
-    updateTimerDisplay(0, approxSec);
-  }
-  updateEstimatedDurationBadge();
-
-  function goStep(stepNum) {
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.step-btn').forEach(el => el.classList.remove('active'));
-    document.getElementById(`step-${stepNum}`).classList.add('active');
-    document.getElementById(`nav-${stepNum}`).classList.add('active');
-    if (stepNum === 2) syncHookPreview();
-    if (stepNum === 3) renderSceneGrid();
-    if (stepNum === 4) {
-      updateExportFormatUI();
-      handleMusicPresetChange();
-      previewSampleStyle();
-    }
-  }
-
-  function initPosGrids() {
-    const hookG = document.getElementById('hookPosGrid');
-    const subG = document.getElementById('subPosGrid');
-    const wmG = document.getElementById('wmPosGrid');
-    for (let i = 0; i < 9; i++) {
-      const c0 = document.createElement('div');
-      c0.className = 'pos-cell' + (i === hookGridPos ? ' active' : '');
-      c0.onclick = () => {
-        hookGridPos = i;
-        hookG.querySelectorAll('.pos-cell').forEach((el, idx) => el.classList.toggle('active', idx === i));
-        previewSampleStyle();
-      };
-      hookG.appendChild(c0);
-
-      const c1 = document.createElement('div');
-      c1.className = 'pos-cell' + (i === subGridPos ? ' active' : '');
-      c1.onclick = () => {
-        subGridPos = i;
-        subG.querySelectorAll('.pos-cell').forEach((el, idx) => el.classList.toggle('active', idx === i));
-        previewSampleStyle();
-      };
-      subG.appendChild(c1);
-
-      const c2 = document.createElement('div');
-      c2.className = 'pos-cell' + (i === wmGridPos ? ' active' : '');
-      c2.onclick = () => {
-        wmGridPos = i;
-        wmG.querySelectorAll('.pos-cell').forEach((el, idx) => el.classList.toggle('active', idx === i));
-        previewSampleStyle();
-      };
-      wmG.appendChild(c2);
-    }
-  }
-  initPosGrids();
-
-  function renderIdeaChips() {
-    const cat = document.getElementById('ideaCategory').value;
-    const container = document.getElementById('ideaChips');
-    container.innerHTML = '';
-    const filtered = cat === 'all' ? IDEA_BANK : IDEA_BANK.filter(i => i.cat === cat);
-    filtered.forEach(item => {
-      const span = document.createElement('span');
-      span.className = 'chip';
-      span.textContent = item.text;
-      span.onclick = () => {
-        document.getElementById('topic').value = item.text;
-        syncHookPreview();
-      };
-      container.appendChild(span);
-    });
-  }
-  renderIdeaChips();
-
-  function pickRandomIdea() {
-    const rand = IDEA_BANK[Math.floor(Math.random() * IDEA_BANK.length)];
-    document.getElementById('topic').value = rand.text;
-    syncHookPreview();
-  }
-
-  async function expandTitleAI() {
-    const apiKey = apiKeyInput.value.trim();
-    const rawTopic = document.getElementById('topic').value.trim();
-    if (!apiKey) return alert('Masukkan Gemini API Key terlebih dahulu!');
-    if (!rawTopic) return alert('Ketik ide judul mentahnya dulu!');
-
-    setStatus('✨ Mengembangkan judul agar lebih memancing rasa penasaran...');
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: `Ubah ide judul ini menjadi 1 judul video Shorts/TikTok Bahasa Indonesia yang sangat menarik, singkat, dan bikin penasaran (tanpa tanda kutip): "${rawTopic}"` }] }]
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error?.message || 'Gagal mengembangkan judul');
-      document.getElementById('topic').value = data.candidates[0].content.parts[0].text.trim();
-      syncHookPreview();
-      setStatus('✅ Judul berhasil dikembangkan!');
-    } catch (e) {
-      setStatus('❌ Error: ' + e.message);
-    }
-  }
-
-  async function generateImageCore(promptText, aspectRatioStr = '9:16') {
-    const apiKey = apiKeyInput.value.trim();
-    const polliKey = polliKeyInput.value.trim();
-    const cleanPrompt = promptText + ', no text, no watermark, pure visual scene without words or captions, high quality, cinematic lighting';
-
-    const w = aspectRatioStr === '1:1' ? 720 : (aspectRatioStr === '9:16' ? 720 : 1280);
-    const h = aspectRatioStr === '1:1' ? 720 : (aspectRatioStr === '9:16' ? 1280 : 720);
-    const seed = Math.floor(Math.random() * 999999);
-    const enc = encodeURIComponent(cleanPrompt);
-
-    if (polliKey) {
-      try {
-        const res = await fetch(`https://gen.pollinations.ai/image/${enc}?width=${w}&height=${h}&seed=${seed}&model=flux&nologo=true`, {
-          headers: { 'Authorization': `Bearer ${polliKey}` }
+    async function saveAssetToDB(file, category) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(AUDIO_STORE, "readwrite");
+        tx.objectStore(AUDIO_STORE).put({
+          name: file.name,
+          type: file.type || "audio/mpeg",
+          category,
+          blob: file
         });
-        if (res.ok) {
-          const blob = await res.blob();
-          const img = new Image();
-          img.src = URL.createObjectURL(blob);
-          await new Promise(r => img.onload = r);
-          return img;
-        }
-      } catch (e) {
-        console.warn('Pollinations token fallback:', e);
-      }
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
     }
 
-    if (apiKey) {
+    async function getAllAssetsFromDB() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(AUDIO_STORE, "readonly");
+        const req = tx.objectStore(AUDIO_STORE).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteAssetFromDB(name) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(AUDIO_STORE, "readwrite");
+        tx.objectStore(AUDIO_STORE).delete(name);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function loadSavedState() {
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${apiKey}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `Generate an image (${aspectRatioStr} aspect ratio): ${cleanPrompt}` }] }],
-            generationConfig: { responseModalities: ["IMAGE"] }
-          })
-        });
-        const data = await res.json();
-        const parts = data.candidates?.[0]?.content?.parts || [];
-        const imgPart = parts.find(p => p.inlineData && p.inlineData.data);
-        if (res.ok && imgPart) {
-          const img = new Image();
-          img.src = `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
-          await new Promise(r => img.onload = r);
-          return img;
-        }
-      } catch (e) {
-        console.warn('Gemini Flash Image fallback:', e);
-      }
-    }
-
-    const url = `https://image.pollinations.ai/prompt/${enc}?width=${w}&height=${h}&seed=${seed}&model=turbo&nologo=true`;
-    return await tryLoadImg(url);
-  }
-
-  function addCharacterSlot(initialName = '', initialImg = '', initialDesc = '') {
-    characters.push({
-      id: Date.now() + Math.random(),
-      name: initialName,
-      imgSrc: initialImg,
-      autoDesc: initialDesc,
-      status: initialImg ? '✅ Karakter aktif' : 'Belum ada gambar referensi'
-    });
-    renderCharacterList();
-  }
-
-  function removeCharacterSlot(idx) {
-    characters.splice(idx, 1);
-    renderCharacterList();
-  }
-
-  function renderCharacterList() {
-    const container = document.getElementById('characterListContainer');
-    container.innerHTML = '';
-
-    if (characters.length === 0) {
-      container.innerHTML = `<div class="sub-box" style="margin:0; text-align:center; color:#94a3b8; font-size:0.8rem;">
-        Belum ada tokoh ditambahkan. Klik <b>+ Tambah Karakter</b> jika video memakai tokoh tetap.
-      </div>`;
-      return;
-    }
-
-    characters.forEach((ch, idx) => {
-      const box = document.createElement('div');
-      box.className = 'sub-box';
-      box.style.margin = '0';
-      box.innerHTML = `
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-          <div style="width:64px; height:64px; border-radius:8px; background:#060913; border:1px solid #253454; overflow:hidden; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-            ${ch.imgSrc
-              ? `<img src="${ch.imgSrc}" style="width:100%; height:100%; object-fit:cover;" />`
-              : `<span style="font-size:0.7rem; color:#64748b; text-align:center;">Foto<br/>Tokoh</span>`}
-          </div>
-          <div style="flex:1; min-width:200px;">
-            <div style="display:flex; gap:6px; margin-bottom:6px;">
-              <input type="text" value="${ch.name}" placeholder="Nama tokoh (misal: Pak Budi / Pak Toto)"
-                style="margin:0; padding:7px 10px; font-size:0.84rem;"
-                onchange="characters[${idx}].name = this.value" />
-              <button type="button" class="btn-secondary btn-sm" style="color:#f87171; border-color:#7f1d1d;" onclick="removeCharacterSlot(${idx})">🗑️ Hapus</button>
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <button type="button" class="btn-secondary btn-sm" onclick="generateCharAI(${idx})">✨ Buat Wajah Karakter AI</button>
-              <label class="btn-secondary btn-sm" style="margin:0; cursor:pointer;">
-                📁 Upload Foto Sendiri
-                <input type="file" accept="image/*" style="display:none;" onchange="uploadCharPhoto(event, ${idx})" />
-              </label>
-              <span style="font-size:0.74rem; color:#38bdf8;">${ch.status}</span>
-            </div>
-          </div>
-        </div>
-      `;
-      container.appendChild(box);
-    });
-  }
-  addCharacterSlot();
-
-  async function generateCharAI(idx) {
-    const ch = characters[idx];
-    if (!ch.name.trim()) return alert('Isi nama tokohnya terlebih dahulu!');
-    const apiKey = apiKeyInput.value.trim();
-
-    ch.status = '⏳ Membuat wajah AI...';
-    renderCharacterList();
-    setStatus(`🎨 Sedang membuat wajah karakter AI untuk "${ch.name}"...`);
-
-    let visualSpec = `${ch.name}, Indonesian character`;
-    if (apiKey) {
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `Create a short, vivid English physical appearance & outfit description (1 sentence) for a fictional character named "${ch.name}" so an image generator draws them consistently.` }] }]
-          })
-        });
-        const data = await res.json();
-        if (res.ok) visualSpec = data.candidates[0].content.parts[0].text.trim();
-      } catch (e) {}
-    }
-
-    const promptChar = `Character portrait of ${visualSpec}, ${selectedStylePrompt}, front facing, clean studio background`;
-    const img = await generateImageCore(promptChar, '1:1');
-
-    if (img) {
-      ch.imgSrc = img.src;
-      ch.autoDesc = visualSpec;
-      ch.status = '✅ Wajah AI siap';
-      setStatus(`✅ Karakter "${ch.name}" berhasil dibuat & terkunci!`);
-    } else {
-      ch.status = '⚠️ Gagal, klik ulang';
-      setStatus('⚠️ Gagal membuat wajah karakter. Periksa koneksi atau token Anda.');
-    }
-    renderCharacterList();
-  }
-
-  async function uploadCharPhoto(e, idx) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const ch = characters[idx];
-
-    const reader = new FileReader();
-    reader.onload = async function(ev) {
-      const dataUrl = ev.target.result;
-      ch.imgSrc = dataUrl;
-      ch.status = '⏳ Membaca foto...';
-      renderCharacterList();
-
-      const apiKey = apiKeyInput.value.trim();
-      if (apiKey) {
-        try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: 'Describe this character physical appearance, face, hair, clothing, and visual art style in 1 concise English sentence so an AI image generator can recreate the exact same character consistently:' },
-                  { inlineData: { mimeType: file.type, data: dataUrl.split(',')[1] } }
-                ]
-              }]
-            })
-          });
-          const data = await res.json();
-          if (res.ok) {
-            ch.autoDesc = data.candidates[0].content.parts[0].text.trim();
-            ch.status = '✅ Foto terkunci AI';
-            setStatus(`✅ Foto karakter "${ch.name || 'Tokoh ' + (idx + 1)}" berhasil dibaca & dikunci!`);
-          }
-        } catch (err) {
-          ch.status = '✅ Foto terpasang';
-        }
-      } else {
-        ch.status = '✅ Foto terpasang';
-      }
-      renderCharacterList();
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function renderStyleCards() {
-    const grid = document.getElementById('styleGrid');
-    grid.innerHTML = '';
-    VISUAL_STYLES.forEach((st, idx) => {
-      const div = document.createElement('div');
-      div.className = 'style-card' + (idx === 0 ? ' selected' : '');
-      div.innerHTML = `<strong>${st.name}</strong><small>${st.desc}</small>`;
-      div.onclick = () => {
-        document.querySelectorAll('.style-card').forEach(c => c.classList.remove('selected'));
-        div.classList.add('selected');
-        selectedStylePrompt = st.prompt;
-      };
-      grid.appendChild(div);
-    });
-  }
-  renderStyleCards();
-
-  function updateCanvasAspect() {
-    const ratio = document.getElementById('aspectRatio').value;
-    if (ratio === '9:16') { canvas.width = 720; canvas.height = 1280; }
-    else { canvas.width = 1280; canvas.height = 720; }
-    drawIdleScreen();
-  }
-
-  function drawIdleScreen() {
-    ctx.fillStyle = '#060913';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#38bdf8';
-    ctx.font = 'bold 34px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('Pratama Content Studio', canvas.width / 2, canvas.height / 2 - 15);
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '22px sans-serif';
-    ctx.fillText(`Rasio Aktif: ${document.getElementById('aspectRatio').value}`, canvas.width / 2, canvas.height / 2 + 25);
-  }
-  drawIdleScreen();
-
-  function toggleBrowserVoiceUI() {
-    const enabled = document.getElementById('chkUseBrowserVoice').checked;
-    const box = document.getElementById('browserVoiceControls');
-    box.style.opacity = enabled ? '1' : '0.45';
-    box.style.pointerEvents = enabled ? 'auto' : 'none';
-  }
-
-  function loadVoices() {
-    const voices = speechSynthesis.getVoices();
-    const sel = document.getElementById('voiceSelect');
-    if (!sel) return;
-    sel.innerHTML = '';
-
-    if (voices.length === 0) {
-      const opt = document.createElement('option');
-      opt.value = '';
-      opt.textContent = '🇮🇩 Suara Default Sistem';
-      sel.appendChild(opt);
-      return;
-    }
-
-    const indoVoices = voices.filter(v => v.lang.toLowerCase().includes('id') || v.name.toLowerCase().includes('indonesia'));
-    const otherVoices = voices.filter(v => !indoVoices.includes(v));
-
-    if (indoVoices.length > 0) {
-      const grpId = document.createElement('optgroup');
-      grpId.label = `🇮🇩 Suara Bahasa Indonesia (${indoVoices.length})`;
-      indoVoices.forEach(v => {
-        const opt = document.createElement('option');
-        opt.value = v.name;
-        opt.textContent = `${v.name} (${v.lang})`;
-        grpId.appendChild(opt);
-      });
-      sel.appendChild(grpId);
-    }
-
-    if (otherVoices.length > 0) {
-      const grpAll = document.createElement('optgroup');
-      grpAll.label = `🌐 Semua Suara Browser Lainnya (${otherVoices.length})`;
-      otherVoices.forEach(v => {
-        const opt = document.createElement('option');
-        opt.value = v.name;
-        opt.textContent = `${v.name} (${v.lang})`;
-        grpAll.appendChild(opt);
-      });
-      sel.appendChild(grpAll);
-    }
-  }
-  speechSynthesis.onvoiceschanged = loadVoices;
-  loadVoices();
-  setTimeout(loadVoices, 600);
-
-  function testVoice() {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance('Halo, ini adalah tes suara moderator dari Pratama Content Studio.');
-    const chosen = speechSynthesis.getVoices().find(v => v.name === document.getElementById('voiceSelect').value);
-    if (chosen) {
-      u.voice = chosen;
-      u.lang = chosen.lang;
-    } else {
-      u.lang = 'id-ID';
-    }
-    u.rate = parseFloat(document.getElementById('speechRate')?.value || '1.05');
-    u.pitch = parseFloat(document.getElementById('speechPitch')?.value || '1.0');
-    speechSynthesis.speak(u);
-  }
-
-  function copyScript() {
-    const txt = document.getElementById('fullScriptBox').value;
-    if (!txt) return alert('Naskah masih kosong!');
-    navigator.clipboard.writeText(txt);
-    setStatus('📋 Semua naskah disalin! Silakan tempel ke web TTS pilihanmu.');
-  }
-
-  function copySingleSceneNarration(idx) {
-    const sc = scenes[idx];
-    if (!sc || !sc.narration) return alert(`Narasi Scene #${idx + 1} masih kosong!`);
-    navigator.clipboard.writeText(sc.narration);
-    setStatus(`📋 Narasi Scene #${idx + 1} disalin! Tinggal tempel ke web TTS untuk suara moderator.`);
-  }
-
-  function handleAudioUpload(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    uploadedAudioUrl = URL.createObjectURL(file);
-    document.getElementById('uploadedAudioInfo').textContent = `✅ Audio gabungan terpasang: ${file.name}`;
-    document.getElementById('btnClearAudio').style.display = 'inline-block';
-    const probe = new Audio(uploadedAudioUrl);
-    probe.onloadedmetadata = () => {
-      if (isFinite(probe.duration) && probe.duration > 0) {
-        totalDurationSec = probe.duration;
-        updateTimerDisplay(0, totalDurationSec);
-      }
-    };
-    setStatus('✅ Audio gabungan siap disinkronkan saat pratinjau maupun render MP4!');
-  }
-
-  function clearUploadedAudio() {
-    uploadedAudioUrl = null;
-    document.getElementById('audioUpload').value = '';
-    document.getElementById('uploadedAudioInfo').textContent = '';
-    document.getElementById('btnClearAudio').style.display = 'none';
-    updateEstimatedDurationBadge();
-    setStatus('🗑️ Audio gabungan dihapus.');
-  }
-
-  function handleCustomSfxUpload(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    customSfxUrl = URL.createObjectURL(file);
-    document.getElementById('customSfxInfo').textContent = `✅ SFX Kustom: ${file.name}`;
-    setStatus(`✅ Efek suara kustom "${file.name}" siap dipakai!`);
-  }
-
-  function detectSfxByText(text, isFirst) {
-    if (isFirst) return 'riser';
-    const low = (text || '').toLowerCase();
-    if (/rahasia|misteri|hantu|gelap|bahaya|terlarang|ngeri|takut/.test(low)) return 'tension';
-    if (/fakta|ternyata|mengejutkan|pertama|besar|ledakan|raja|kerajaan/.test(low)) return 'boom';
-    if (/foto|lihat|muncul|potret|gambar|kamera/.test(low)) return 'shutter';
-    if (/lucu|kocak|aneh|unik|ketawa|ngakak|buah|kucing|dewan/.test(low)) return 'pop';
-    if (/kode|sistem|data|error|waktu/.test(low)) return 'glitch';
-    return 'whoosh';
-  }
-
-  function applySmartAutoSfxAI() {
-    if (scenes.length === 0) return alert('Buat naskah terlebih dahulu di Langkah 2!');
-    document.getElementById('chkAutoSfx').checked = true;
-    document.getElementById('chkZoom').checked = true;
-    document.getElementById('chkVignette').checked = true;
-
-    scenes.forEach((sc, i) => {
-      sc.isTextCard = false;
-      sc.sfxType = detectSfxByText(sc.narration, i === 0);
-    });
-
-    const presetEl = document.getElementById('aiBgmPreset');
-    if (presetEl.value === 'auto') {
-      const joined = scenes.map(s => s.narration).join(' ').toLowerCase();
-      if (/misteri|hantu|horor|gelap|rahasia|terlarang/.test(joined)) window.aiDetectedMood = 'mystery';
-      else if (/lucu|kocak|unik|komedi|ngakak|drama|dewan/.test(joined)) window.aiDetectedMood = 'sneaky_satire';
-      else if (/sejarah|kerajaan|peradaban|islam|kisah/.test(joined)) window.aiDetectedMood = 'yt_doc';
-      else window.aiDetectedMood = 'yt_lofi';
-    }
-
-    renderSceneGrid();
-    playAiSfx(scenes[0]?.sfxType || 'riser');
-    setStatus(`✨ Auto-Motion & SFX AI aktif! ${scenes.length} scene dipasangi efek suara & gerakan kamera otomatis.`);
-  }
-
-  async function generateScriptOnly() {
-    const apiKey = apiKeyInput.value.trim();
-    const topic = document.getElementById('topic').value.trim();
-    const count = parseInt(document.getElementById('sceneCount').value);
-    const format = document.getElementById('contentFormat').value;
-    const narStyle = document.getElementById('narrationStyle').value;
-    const usePart = document.getElementById('chkUsePart').checked;
-    const partNum = parseInt(document.getElementById('partNumber').value || '1', 10);
-
-    if (!apiKey) return alert('Masukkan Gemini API Key di pojok kanan atas terlebih dahulu!');
-    if (!topic) return alert('Isi judul konten di Langkah 1 terlebih dahulu!');
-
-    localStorage.setItem('gemini_api_key', apiKey);
-    const btn = document.getElementById('btnGenScript');
-    btn.disabled = true;
-    setStatus('⏳ Sedang menulis naskah, hook estetik & Auto-SFX AI...');
-
-    const activeChars = characters.filter(c => c.name.trim() !== '');
-    const charRule = activeChars.length > 0
-      ? 'Gunakan karakter-karakter berikut secara konsisten dalam cerita dan pertahankan ciri visual masing-masing di setiap imagePrompt: ' +
-        activeChars.map(c => `${c.name} (${c.autoDesc || 'konsisten dengan gaya visual utama'})`).join('; ')
-      : '';
-
-    const partRule = usePart
-      ? `Video ini adalah Part ke-${partNum} dari sebuah seri (sertakan hook/cliffhanger ringan di bagian akhir).`
-      : 'Video ini berdiri sendiri (satu bagian tuntas, bukan lanjutan part).';
-
-    const prompt = `Buat naskah video pendek berbahasa Indonesia dengan topik: "${topic}".
-Format: ${format}. Gaya narasi: ${narStyle}. ${partRule}
-Bagi menjadi tepat ${count} scene. ${charRule}
-
-Aturan JSON output:
-Kembalikan objek JSON dengan 4 properti:
-1. "bgmMood": pilih salah satu suasana musik paling cocok ("sneaky_satire", "tiktok_upbeat", "yt_lofi", "yt_doc", atau "mystery").
-2. "partHook": ${usePart ? `teks hook Part estetik singkat (maks 3-4 kata huruf kapital, contoh: "PART ${String(partNum).padStart(2, '0')} • SERU")` : 'string kosong ""'}.
-3. "titleHook": judul hook singkat WAJIB maksimal 3-4 kata huruf kapital yang tajam, natural, dan bikin penasaran (tanpa tanda kutip, tanpa titik dua panjang, contoh: "RAHASIA MEJA RAPAT" atau "DARI SUMUR KE ISTANA").
-4. "scenes": array berisi tepat ${count} objek, masing-masing memiliki:
-  - "narration": kalimat narasi Bahasa Indonesia yang natural dan menarik (maks 2 kalimat per scene, tanpa emoji/simbol).
-  - "imagePrompt": deskripsi visual adegan/karakter detail dalam Bahasa Inggris dengan gaya "${selectedStylePrompt}", tanpa tulisan/teks di dalam gambar.
-  - "sfxType": pilih efek suara paling pas ("whoosh", "boom", "pop", "riser", "ding", "shutter", "glitch", atau "tension").
-
-Balas HANYA JSON valid tanpa markdown.`;
-
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: "application/json" }
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error?.message || 'Gagal memanggil Gemini API');
-
-      const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
-      const sceneList = Array.isArray(parsed) ? parsed : (parsed.scenes || []);
-      window.aiDetectedMood = parsed.bgmMood || 'yt_lofi';
-
-      const partHookEl = document.getElementById('partHookText');
-      const titleHookEl = document.getElementById('titleHookText');
-      const rawTitleHook = (parsed.titleHook || topic).trim();
-      const shortTitleHook = rawTitleHook.split(/\s+/).slice(0, 4).join(' ').toUpperCase();
-
-      if (!partHookEl.dataset.manual) {
-        partHookEl.value = usePart ? (parsed.partHook || `PART ${String(partNum).padStart(2, '0')} • SERU`) : '';
-      }
-      if (!titleHookEl.dataset.manual) {
-        titleHookEl.value = shortTitleHook;
-      }
-
-      scenes = sceneList.map((item, idx) => ({
-        narration: item.narration,
-        imagePrompt: item.imagePrompt,
-        isTextCard: false,
-        sfxType: item.sfxType || detectSfxByText(item.narration, idx === 0),
-        imageObj: null,
-        audioUrl: null,
-        audioName: '',
-        audioDurationSec: 0,
-        targetSec: 0,
-        _audioSourceNode: null
-      }));
-
-      currentElapsedSec = 0;
-      resumeSceneIndex = 0;
-      resumeSceneProgress = 0;
-      updateEstimatedDurationBadge();
-      document.getElementById('fullScriptBox').value = scenes.map(s => s.narration).join('\n\n');
-      renderSceneGrid();
-      previewSampleStyle();
-      setStatus(`✅ Naskah, Hook Estetik & Auto-SFX AI selesai (${scenes.length} scene)! Lanjut ke Langkah 3.`);
-    } catch (err) {
-      setStatus('❌ Error: ' + err.message);
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
-  function renderSceneGrid() {
-    const grid = document.getElementById('sceneGrid');
-    grid.innerHTML = '';
-    const timings = getSceneTimingSummary();
-
-    scenes.forEach((sc, idx) => {
-      sc.isTextCard = false;
-      const t = timings[idx] || { startSec: 0, endSec: 5, durSec: 5, sourceLabel: 'Estimasi' };
-      const card = document.createElement('div');
-      card.className = 'scene-card';
-
-      const visualHtml = sc.imageObj
-        ? `<img src="${sc.imageObj.src}" alt="Scene ${idx + 1}" />`
-        : `<span style="color:#64748b; font-size:0.78rem;">Belum ada gambar</span>`;
-
-      const sfxOptions = Object.entries(SFX_LABELS)
-        .map(([val, lbl]) => `<option value="${val}" ${sc.sfxType === val ? 'selected' : ''}>${lbl}</option>`)
-        .join('');
-
-      const audioBadge = sc.audioName
-        ? `<div style="font-size:0.72rem; color:#4ade80; display:flex; justify-content:space-between; align-items:center; gap:6px;">
-             <span>🎙️ ${sc.audioName} (${t.durSec.toFixed(1)}d • ${formatTimeSec(t.startSec)}–${formatTimeSec(t.endSec)})</span>
-             <button type="button" class="btn-secondary btn-sm" style="padding:2px 6px; font-size:0.68rem; color:#f87171;" onclick="clearSceneAudio(${idx})">✖</button>
-           </div>`
-        : `<div style="font-size:0.72rem; color:#94a3b8; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-             <span>⏱️ ${t.durSec.toFixed(1)}d (${t.sourceLabel}) • ${formatTimeSec(t.startSec)}–${formatTimeSec(t.endSec)}</span>
-             <label style="margin:0; font-size:0.68rem; color:#cbd5e1; display:inline-flex; align-items:center; gap:4px;">
-               <span>Detik:</span>
-               <input type="number" min="2" max="120" step="0.5" value="${(sc.targetSec || t.durSec).toFixed(1)}"
-                 style="width:58px !important; margin:0 !important; padding:2px 5px !important; font-size:0.7rem !important;"
-                 onchange="updateSceneTargetDuration(${idx}, this.value)" />
-             </label>
-           </div>`;
-
-      card.innerHTML = `
-        <div class="scene-header">
-          <span>#${String(idx + 1).padStart(2, '0')} • ${t.durSec.toFixed(1)}d</span>
-          <button type="button" class="btn-secondary btn-sm" style="padding:2px 7px; font-size:0.68rem;" onclick="copySingleSceneNarration(${idx})">📋 Teks #${idx + 1}</button>
-          <select class="sfx-select" onchange="scenes[${idx}].sfxType = this.value; playAiSfx(this.value);" title="Efek Suara Scene">
-            ${sfxOptions}
-          </select>
-        </div>
-        <div class="scene-preview-box">${visualHtml}</div>
-        ${audioBadge}
-        <textarea onchange="scenes[${idx}].narration = this.value; updateEstimatedDurationBadge(); renderSceneGrid();">${sc.narration}</textarea>
-        <div class="scene-actions">
-          <button type="button" class="btn-secondary btn-sm" onclick="regenerateSingleScene(${idx})">🔄 Ulang Gambar</button>
-          <label class="btn-secondary btn-sm" style="margin:0; text-align:center; cursor:pointer;">
-            📁 Upload Gambar
-            <input type="file" accept="image/*" style="display:none;" onchange="uploadCustomSceneImg(event, ${idx})" />
-          </label>
-          <label class="btn-secondary btn-sm" style="margin:0; text-align:center; cursor:pointer; border-color:#38bdf8; color:#bae6fd;">
-            🎙️ Audio Moderator #${idx + 1}
-            <input type="file" accept="audio/*" style="display:none;" onchange="uploadSceneAudio(event, ${idx})" />
-          </label>
-          <button type="button" class="btn-secondary btn-sm" onclick="testSceneAudio(${idx})">🔊 Tes Audio #${idx + 1}</button>
-        </div>
-      `;
-      grid.appendChild(card);
-    });
-  }
-
-  function uploadCustomSceneImg(e, idx) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const img = new Image();
-    img.onload = () => {
-      scenes[idx].imageObj = img;
-      scenes[idx].isTextCard = false;
-      renderSceneGrid();
-      drawSceneFrame(scenes[idx], 0.3, idx, false);
-    };
-    img.src = URL.createObjectURL(file);
-  }
-
-  function uploadSceneAudio(e, idx) {
-    const file = e.target.files[0];
-    if (!file || !scenes[idx]) return;
-    if (scenes[idx].audioUrl) {
-      URL.revokeObjectURL(scenes[idx].audioUrl);
-    }
-    const url = URL.createObjectURL(file);
-    scenes[idx].audioUrl = url;
-    scenes[idx].audioName = file.name;
-    scenes[idx].audioDurationSec = 0;
-    scenes[idx]._audioSourceNode = null;
-
-    const probe = new Audio(url);
-    probe.onloadedmetadata = () => {
-      if (isFinite(probe.duration) && probe.duration > 0) {
-        scenes[idx].audioDurationSec = Number(probe.duration.toFixed(2));
-      }
-      renderSceneGrid();
-      updateEstimatedDurationBadge();
-    };
-
-    renderSceneGrid();
-    updateEstimatedDurationBadge();
-    setStatus(`🎙️ Audio moderator untuk Scene #${idx + 1} (${file.name}) terpasang!`);
-  }
-
-  function clearSceneAudio(idx) {
-    if (!scenes[idx]) return;
-    if (scenes[idx].audioUrl) {
-      URL.revokeObjectURL(scenes[idx].audioUrl);
-    }
-    scenes[idx].audioUrl = null;
-    scenes[idx].audioName = '';
-    scenes[idx].audioDurationSec = 0;
-    scenes[idx]._audioSourceNode = null;
-    renderSceneGrid();
-    updateEstimatedDurationBadge();
-    setStatus(`🗑️ Audio Scene #${idx + 1} dihapus.`);
-  }
-
-  function testSceneAudio(idx) {
-    const sc = scenes[idx];
-    if (!sc) return;
-
-    if (activeTestAudio) {
-      activeTestAudio.pause();
-      activeTestAudio.currentTime = 0;
-      activeTestAudio = null;
-    }
-    speechSynthesis.cancel();
-
-    if (sc.audioUrl) {
-      const aud = new Audio(sc.audioUrl);
-      activeTestAudio = aud;
-      setStatus(`🔊 Memutar audio moderator Scene #${idx + 1} (${sc.audioName || 'file audio'})...`);
-      aud.onended = () => {
-        if (activeTestAudio === aud) activeTestAudio = null;
-        setStatus(`✅ Selesai memutar audio Scene #${idx + 1}.`);
-      };
-      aud.play().catch(() => {
-        setStatus(`⚠️ Gagal memutar audio Scene #${idx + 1}.`);
-      });
-      return;
-    }
-
-    if (document.getElementById('chkUseBrowserVoice')?.checked && sc.narration) {
-      setStatus(`🔊 Mengetes suara browser untuk Scene #${idx + 1}...`);
-      const u = new SpeechSynthesisUtterance(sc.narration.replace(/[*#_~`]+/g, '').trim());
-      const chosen = speechSynthesis.getVoices().find(v => v.name === document.getElementById('voiceSelect')?.value);
-      if (chosen) {
-        u.voice = chosen;
-        u.lang = chosen.lang;
-      } else {
-        u.lang = 'id-ID';
-      }
-      u.rate = parseFloat(document.getElementById('speechRate')?.value || '1.05');
-      u.pitch = parseFloat(document.getElementById('speechPitch')?.value || '1.0');
-      u.onend = () => setStatus(`✅ Selesai mengetes suara Scene #${idx + 1}.`);
-      speechSynthesis.speak(u);
-    } else {
-      setStatus(`ℹ️ Scene #${idx + 1} belum punya audio upload dan suara browser sedang nonaktif.`);
-    }
-  }
-
-  async function handleBatchImageUpload(e) {
-    const files = Array.from(e.target.files);
-    if (files.length === 0) return;
-    if (scenes.length === 0) return alert('Buat naskah scene terlebih dahulu di Langkah 2!');
-
-    let loadedCount = 0;
-    for (let i = 0; i < files.length && i < scenes.length; i++) {
-      const img = new Image();
-      img.src = URL.createObjectURL(files[i]);
-      await new Promise(r => img.onload = r);
-      scenes[i].imageObj = img;
-      scenes[i].isTextCard = false;
-      loadedCount++;
-    }
-    renderSceneGrid();
-    if (scenes[0].imageObj) drawSceneFrame(scenes[0], 0.3, 0, false);
-    setStatus(`✅ ${loadedCount} gambar berhasil dimasukkan ke masing-masing scene sekaligus!`);
-  }
-
-  async function generateAllSceneImages() {
-    if (scenes.length === 0) return alert('Buat naskah terlebih dahulu di Langkah 2!');
-    const btn = document.getElementById('btnGenImages');
-    btn.disabled = true;
-    const ratio = document.getElementById('aspectRatio').value;
-    const hasKey = apiKeyInput.value.trim().length > 10 || polliKeyInput.value.trim().length > 5;
-
-    scenes.forEach(s => { s.isTextCard = false; });
-
-    if (hasKey) {
-      setStatus(`⚡ Menggambar ${scenes.length} scene secara cepat dengan Token Terautentikasi...`);
-      const tasks = scenes.map(async (sc, i) => {
-        const img = await fetchImageWithRetry(sc.imagePrompt, i + 1, ratio);
-        sc.imageObj = img;
-        renderSceneGrid();
-        if (i === 0) drawSceneFrame(scenes[0], 0.3, 0, false);
-      });
-      await Promise.all(tasks);
-    } else {
-      for (let i = 0; i < scenes.length; i++) {
-        setStatus(`🎨 Menggambar Scene #${i + 1} dari ${scenes.length} (Jeda aman server gratis)...`);
-        const img = await fetchImageWithRetry(scenes[i].imagePrompt, i + 1, ratio);
-        sc.imageObj = img;
-        renderSceneGrid();
-        if (i === 0) drawSceneFrame(scenes[0], 0.3, 0, false);
-        if (i < scenes.length - 1) await new Promise(r => setTimeout(r, 6000));
-      }
-    }
-
-    setStatus('✅ Semua gambar scene selesai dibuat! Lanjut ke Langkah 4.');
-    btn.disabled = false;
-  }
-
-  async function regenerateSingleScene(idx) {
-    scenes[idx].isTextCard = false;
-    const ratio = document.getElementById('aspectRatio').value;
-    setStatus(`🔄 Membuat ulang gambar Scene #${idx + 1}...`);
-    const img = await fetchImageWithRetry(scenes[idx].imagePrompt, idx + 1, ratio);
-    scenes[idx].imageObj = img;
-    renderSceneGrid();
-    drawSceneFrame(scenes[idx], 0.3, idx, false);
-    setStatus(`✅ Gambar Scene #${idx + 1} diperbarui!`);
-  }
-
-  async function fetchImageWithRetry(promptText, num, ratio, retries = 2) {
-    for (let a = 1; a <= retries; a++) {
-      const res = await generateImageCore(promptText, ratio);
-      if (res) return res;
-      if (a < retries) {
-        setStatus(`⚠️ Mencoba ulang gambar Scene #${num} (${a}/${retries})...`);
-        await new Promise(r => setTimeout(r, 2000));
-      }
-    }
-    const off = document.createElement('canvas');
-    off.width = canvas.width; off.height = canvas.height;
-    const octx = off.getContext('2d');
-    const grad = octx.createLinearGradient(0, 0, off.width, off.height);
-    grad.addColorStop(0, '#0f172a');
-    grad.addColorStop(1, '#1e293b');
-    octx.fillStyle = grad;
-    octx.fillRect(0, 0, off.width, off.height);
-    octx.fillStyle = '#38bdf8';
-    octx.font = 'bold 30px sans-serif';
-    octx.textAlign = 'center';
-    octx.fillText(`Scene #${num} — Klik Ulang / Upload`, off.width / 2, off.height / 2);
-    const fb = new Image();
-    fb.src = off.toDataURL();
-    await new Promise(r => fb.onload = r);
-    return fb;
-  }
-
-  function tryLoadImg(url) {
-    return new Promise(resolve => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      const t = setTimeout(() => { img.src = ''; resolve(null); }, 20000);
-      img.onload = () => { clearTimeout(t); resolve(img); };
-      img.onerror = () => { clearTimeout(t); resolve(null); };
-      img.src = url;
-    });
-  }
-
-  function copyAllPrompts() {
-    if (scenes.length === 0) return alert('Belum ada scene!');
-    const content = scenes.map((s, i) => `Scene ${i + 1}: ${s.imagePrompt}`).join('\n\n');
-    navigator.clipboard.writeText(content);
-    setStatus('📋 Semua prompt gambar disalin! Tinggal tempel ke Google Flow / ChatGPT.');
-  }
-
-  function exportPromptsTxt() {
-    if (scenes.length === 0) return alert('Belum ada scene!');
-    const content = scenes.map((s, i) => `SCENE ${i + 1}:\nNarasi: ${s.narration}\nPrompt Gambar: ${s.imagePrompt}\n`).join('\n-------------------\n');
-    const blob = new Blob([content], { type: 'text/plain' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `prompts-pratama-studio-${Date.now()}.txt`;
-    a.click();
-  }
-
-  function getGridCoords(gridIdx, w, h, padX, padY) {
-    const col = gridIdx % 3;
-    const row = Math.floor(gridIdx / 3);
-    const x = col === 0 ? padX : (col === 1 ? w / 2 : w - padX);
-    const y = row === 0 ? padY : (row === 1 ? h / 2 : h - padY);
-    const align = col === 0 ? 'left' : (col === 1 ? 'center' : 'right');
-    return { x, y, align };
-  }
-
-  function previewSampleStyle() {
-    if (scenes.length > 0) {
-      drawSceneFrame(scenes[resumeSceneIndex] || scenes[0], resumeSceneProgress || 0.4, resumeSceneIndex || 0, false);
-    } else {
-      drawIdleScreen();
-    }
-  }
-
-  function wrapHookLines(text, maxWidth, fontSpec) {
-    ctx.save();
-    ctx.font = fontSpec;
-    const rawSegments = String(text || '').split(/\s*[\/|]\s*/);
-    const lines = [];
-
-    rawSegments.forEach(seg => {
-      const words = seg.trim().split(/\s+/).filter(Boolean);
-      if (words.length === 0) return;
-      let current = words[0];
-
-      for (let i = 1; i < words.length; i++) {
-        const testLine = current + ' ' + words[i];
-        if (ctx.measureText(testLine).width <= maxWidth) {
-          current = testLine;
-        } else {
-          lines.push(current);
-          current = words[i];
-        }
-      }
-      lines.push(current);
-    });
-
-    ctx.restore();
-    return lines;
-  }
-
-  function drawHookOverlay(w, h) {
-    if (!document.getElementById('chkShowHookOverlay')?.checked) return;
-    const hookDurSec = parseInt(document.getElementById('hookDurationSec')?.value || '0', 10);
-    if (hookDurSec > 0 && isPlaying && currentElapsedSec > hookDurSec) {
-      return;
-    }
-
-    const usePart = document.getElementById('chkUsePart')?.checked;
-    const partHook = usePart ? (document.getElementById('partHookText')?.value || '').trim() : '';
-    const titleHook = (document.getElementById('titleHookText')?.value || '').trim();
-    if (!partHook && !titleHook) return;
-
-    const hookFont = document.getElementById('hookFont')?.value || "'Arial Black', sans-serif";
-    const partColor = document.getElementById('partBadgeColor')?.value || '#0284c7';
-    const titleColor = document.getElementById('titleHookColor')?.value || '#fde047';
-    const scaleMult = parseInt(document.getElementById('hookSize')?.value || '100', 10) / 100;
-    const showBgBox = Boolean(document.getElementById('hookBgBox')?.checked);
-
-    const pos = getGridCoords(hookGridPos, w, h, 46, 115);
-    const badgeFontSize = Math.round(22 * scaleMult);
-    const titleFontSize = Math.round(30 * scaleMult);
-    const lineHeight = Math.round(titleFontSize * 1.25);
-    const maxTitleWidth = w - 84;
-
-    ctx.save();
-    let nextY = pos.y;
-
-    if (partHook) {
-      const pTxt = partHook.toUpperCase();
-      ctx.font = `900 ${badgeFontSize}px ${hookFont}`;
-      const textW = ctx.measureText(pTxt).width;
-      const badgeW = Math.min(w - 60, textW + 40);
-      const badgeH = badgeFontSize + 18;
-
-      let badgeX = pos.x - badgeW / 2;
-      if (pos.align === 'left') badgeX = pos.x;
-      if (pos.align === 'right') badgeX = pos.x - badgeW;
-
-      ctx.textAlign = 'center';
-      ctx.fillStyle = partColor;
-      ctx.beginPath();
-      ctx.roundRect(badgeX, nextY, badgeW, badgeH, Math.round(badgeH / 2));
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(pTxt, badgeX + badgeW / 2, nextY + badgeFontSize + 2);
-      nextY += badgeH + Math.round(22 * scaleMult);
-    }
-
-    if (titleHook) {
-      const tFont = `900 ${titleFontSize}px ${hookFont}`;
-      const lines = wrapHookLines(titleHook.toUpperCase(), maxTitleWidth, tFont);
-
-      ctx.font = tFont;
-      ctx.textAlign = pos.align;
-      ctx.lineJoin = 'round';
-
-      lines.forEach((lineTxt, idx) => {
-        const baselineY = nextY + titleFontSize + (idx * lineHeight);
-        const lWidth = ctx.measureText(lineTxt).width;
-
-        if (showBgBox) {
-          const boxW = Math.min(w - 48, lWidth + 24);
-          const boxH = titleFontSize + 12;
-          let boxX = pos.x - boxW / 2;
-          if (pos.align === 'left') boxX = pos.x - 12;
-          if (pos.align === 'right') boxX = pos.x - boxW + 12;
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
-          ctx.fillRect(boxX, baselineY - titleFontSize + 2, boxW, boxH);
-        }
-
-        ctx.lineWidth = Math.max(4, Math.round(7 * scaleMult));
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.92)';
-        ctx.strokeText(lineTxt, pos.x, baselineY);
-        ctx.fillStyle = titleColor;
-        ctx.fillText(lineTxt, pos.x, baselineY);
-      });
-    }
-
-    ctx.restore();
-  }
-
-  function drawSceneFrame(scene, progress, sceneIdx, isEndingCta) {
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-
-    const useZoom = document.getElementById('chkZoom').checked;
-    const useProgress = document.getElementById('chkProgress').checked;
-    const useSub = document.getElementById('chkSubtitle').checked;
-    const useVig = document.getElementById('chkVignette').checked;
-    const useWm = document.getElementById('chkWatermark').checked;
-
-    if (!scene.imageObj) {
-      const bgGrad = ctx.createLinearGradient(0, 0, w, h);
-      bgGrad.addColorStop(0, '#0f172a');
-      bgGrad.addColorStop(1, '#1e293b');
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.fillStyle = '#38bdf8';
-      ctx.font = 'bold 30px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(`Scene #${sceneIdx + 1} — Visual Belum Digenerate`, w / 2, h / 2);
-    } else {
-      const scale = useZoom ? 1 + (progress * 0.12) : 1;
-      const panX = useZoom ? Math.sin(progress * Math.PI) * (sceneIdx % 2 === 0 ? 18 : -18) : 0;
-      const sw = w * scale;
-      const sh = h * scale;
-      ctx.drawImage(scene.imageObj, (w - sw) / 2 + panX, (h - sh) / 2, sw, sh);
-    }
-
-    if (useVig) {
-      const grad = ctx.createLinearGradient(0, h * 0.48, 0, h);
-      grad.addColorStop(0, 'rgba(0,0,0,0)');
-      grad.addColorStop(1, 'rgba(0,0,0,0.88)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, h * 0.48, w, h * 0.52);
-    }
-
-    drawHookOverlay(w, h);
-
-    if (useProgress && scenes.length > 0) {
-      const overall = (sceneIdx + progress) / scenes.length;
-      ctx.fillStyle = 'rgba(255,255,255,0.22)';
-      ctx.fillRect(0, 0, w, 10);
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillRect(0, 0, w * overall, 10);
-    }
-
-    if (useWm) {
-      const wmTxt = document.getElementById('wmText').value.trim();
-      if (wmTxt) {
-        const alpha = parseInt(document.getElementById('wmAlpha').value) / 100;
-        const pos = getGridCoords(wmGridPos, w, h, 36, 48);
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.font = 'bold 24px sans-serif';
-        ctx.textAlign = pos.align;
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = 'rgba(0,0,0,0.8)';
-        ctx.strokeText(wmTxt, pos.x, pos.y);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(wmTxt, pos.x, pos.y);
-        ctx.restore();
-      }
-    }
-
-    if (useSub && scene.narration) {
-      let rawText = scene.narration.trim();
-      if (document.getElementById('subUppercase').checked) rawText = rawText.toUpperCase();
-
-      const allWords = rawText.split(/\s+/);
-      const chunkSize = parseInt(document.getElementById('subWordsPerChunk').value);
-      const totalWordIdx = Math.min(allWords.length - 1, Math.floor(progress * allWords.length));
-
-      const chunkStart = Math.floor(totalWordIdx / chunkSize) * chunkSize;
-      const chunkWords = allWords.slice(chunkStart, chunkStart + chunkSize);
-      const activeInChunk = totalWordIdx - chunkStart;
-
-      const sizeMult = parseInt(document.getElementById('subSize').value) / 100;
-      const fontSize = Math.round(42 * sizeMult);
-      const fontFam = document.getElementById('subFont').value;
-      const subFontSpec = `900 ${fontSize}px ${fontFam}`;
-      ctx.font = subFontSpec;
-
-      const maxSubWidth = w - 90;
-      const lineGap = Math.round(fontSize * 1.24);
-      const subPos = getGridCoords(subGridPos, w, h, 60, 140);
-
-      const subLines = [];
-      let curLineWords = [];
-      chunkWords.forEach((word, localIdx) => {
-        const candidate = [...curLineWords, { word, localIdx }];
-        const candidateStr = candidate.map(item => item.word).join(' ');
-        if (curLineWords.length > 0 && ctx.measureText(candidateStr).width > maxSubWidth) {
-          subLines.push(curLineWords);
-          curLineWords = [{ word, localIdx }];
-        } else {
-          curLineWords = candidate;
-        }
-      });
-      if (curLineWords.length > 0) subLines.push(curLineWords);
-
-      const totalBlockHeight = subLines.length * lineGap;
-      let startBaselineY = subPos.y;
-      if (subPos.y > h * 0.7 && subLines.length > 1) {
-        startBaselineY = subPos.y - ((subLines.length - 1) * lineGap);
-      } else if (subLines.length > 1 && Math.abs(subPos.y - h / 2) < 10) {
-        startBaselineY = subPos.y - (totalBlockHeight / 2) + fontSize;
-      }
-
-      const mainCol = document.getElementById('subColorMain').value;
-      const activeCol = document.getElementById('subColorActive').value;
-      const drawBg = document.getElementById('subBgBox').checked;
-
-      ctx.save();
-      ctx.lineJoin = 'round';
-
-      subLines.forEach((lineItems, lIdx) => {
-        const lineY = startBaselineY + (lIdx * lineGap);
-        const lineStr = lineItems.map(item => item.word).join(' ');
-        const lineWidth = ctx.measureText(lineStr).width;
-
-        if (drawBg) {
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
-          const boxW = Math.min(w - 48, lineWidth + 32);
-          const boxH = fontSize + 18;
-          let boxX = subPos.x - boxW / 2;
-          if (subPos.align === 'left') boxX = subPos.x - 16;
-          if (subPos.align === 'right') boxX = subPos.x - boxW + 16;
-          ctx.fillRect(boxX, lineY - fontSize - 4, boxW, boxH);
-        }
-
-        let cursorX = subPos.x - lineWidth / 2;
-        if (subPos.align === 'left') cursorX = subPos.x;
-        if (subPos.align === 'right') cursorX = subPos.x - lineWidth;
-
-        ctx.textAlign = 'left';
-        lineItems.forEach(item => {
-          const wordWithSpace = item.word + ' ';
-          ctx.lineWidth = Math.max(4, Math.round(8 * sizeMult));
-          ctx.strokeStyle = 'rgba(0,0,0,0.95)';
-          ctx.strokeText(item.word, cursorX, lineY);
-          ctx.fillStyle = (item.localIdx === activeInChunk) ? activeCol : mainCol;
-          ctx.fillText(item.word, cursorX, lineY);
-          cursorX += ctx.measureText(wordWithSpace).width;
-        });
-      });
-
-      ctx.restore();
-    }
-
-    if (isEndingCta && document.getElementById('chkFollowCta').checked) {
-      const usePart = document.getElementById('chkUsePart')?.checked;
-      const ctaLabel = usePart ? '👆 FOLLOW UNTUK PART BERIKUTNYA!' : '👆 FOLLOW UNTUK KONTEN SERU LAINNYA!';
-      ctx.save();
-      ctx.fillStyle = 'rgba(2, 132, 199, 0.92)';
-      const pillW = 450;
-      const pillH = 64;
-      ctx.beginPath();
-      ctx.roundRect((w - pillW) / 2, h * 0.22, pillW, pillH, 32);
-      ctx.fill();
-      ctx.font = '900 25px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(ctaLabel, w / 2, h * 0.22 + 41);
-      ctx.restore();
-    }
-  }
-
-  let studioAudioCtx = null;
-  let studioAudioDest = null;
-  let extAudioSourceNode = null;
-  let activeExtAudioEl = null;
-  let activeBgmAudioEl = null;
-
-  async function initStudioAudio() {
-    if (!studioAudioCtx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      studioAudioCtx = new AudioCtx();
-      studioAudioDest = studioAudioCtx.createMediaStreamDestination();
-    }
-    if (studioAudioCtx.state === 'suspended') {
-      await studioAudioCtx.resume();
-    }
-  }
-
-  function playAiSfx(type = 'whoosh', customVol = 1) {
-    if (!document.getElementById('chkAutoSfx')?.checked) return;
-    initStudioAudio();
-
-    if (customSfxUrl && customVol >= 0.5) {
-      const sfxAudio = new Audio(customSfxUrl);
-      sfxAudio.volume = Math.min(1, 0.7 * customVol);
-      sfxAudio.play().catch(() => {});
-    }
-
-    if (!studioAudioCtx || !studioAudioDest) return;
-    const now = studioAudioCtx.currentTime;
-    const gain = studioAudioCtx.createGain();
-    gain.connect(studioAudioCtx.destination);
-    gain.connect(studioAudioDest);
-
-    if (type === 'boom' || type === 'tension') {
-      const osc = studioAudioCtx.createOscillator();
-      osc.type = type === 'boom' ? 'sine' : 'sawtooth';
-      osc.frequency.setValueAtTime(type === 'boom' ? 165 : 115, now);
-      osc.frequency.exponentialRampToValueAtTime(28, now + 0.85);
-
-      const osc2 = studioAudioCtx.createOscillator();
-      osc2.type = 'triangle';
-      osc2.frequency.setValueAtTime(240, now);
-      osc2.frequency.exponentialRampToValueAtTime(45, now + 0.25);
-
-      const g2 = studioAudioCtx.createGain();
-      g2.gain.setValueAtTime(0.25 * customVol, now);
-      g2.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-
-      gain.gain.setValueAtTime(0.5 * customVol, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
-
-      osc.connect(gain);
-      osc2.connect(g2);
-      g2.connect(studioAudioCtx.destination);
-      g2.connect(studioAudioDest);
-
-      osc.start(now); osc.stop(now + 0.92);
-      osc2.start(now); osc2.stop(now + 0.27);
-    } else if (type === 'pop' || type === 'ding') {
-      const osc = studioAudioCtx.createOscillator();
-      osc.type = type === 'ding' ? 'sine' : 'triangle';
-      const startFreq = type === 'ding' ? 987.77 : 290;
-      const endFreq = type === 'ding' ? 1479.98 : 820;
-      osc.frequency.setValueAtTime(startFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.14);
-
-      gain.gain.setValueAtTime(0.32 * customVol, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-      osc.connect(gain);
-      osc.start(now);
-      osc.stop(now + 0.25);
-
-      if (type === 'ding') {
-        const overtone = studioAudioCtx.createOscillator();
-        const gOver = studioAudioCtx.createGain();
-        overtone.type = 'sine';
-        overtone.frequency.setValueAtTime(endFreq * 2, now);
-        gOver.gain.setValueAtTime(0.12 * customVol, now);
-        gOver.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-        overtone.connect(gOver);
-        gOver.connect(studioAudioCtx.destination);
-        gOver.connect(studioAudioDest);
-        overtone.start(now);
-        overtone.stop(now + 0.3);
-      }
-    } else if (type === 'riser') {
-      const osc = studioAudioCtx.createOscillator();
-      const filter = studioAudioCtx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(300, now);
-      filter.frequency.exponentialRampToValueAtTime(3200, now + 0.6);
-
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(110, now);
-      osc.frequency.exponentialRampToValueAtTime(660, now + 0.6);
-
-      gain.gain.setValueAtTime(0.04 * customVol, now);
-      gain.gain.linearRampToValueAtTime(0.26 * customVol, now + 0.52);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
-
-      osc.connect(filter);
-      filter.connect(gain);
-      osc.start(now);
-      osc.stop(now + 0.64);
-    } else if (type === 'shutter' || type === 'glitch') {
-      const bufLen = Math.floor(studioAudioCtx.sampleRate * 0.12);
-      const buf = studioAudioCtx.createBuffer(1, bufLen, studioAudioCtx.sampleRate);
-      const ch = buf.getChannelData(0);
-      for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1) * (i % 7 === 0 ? 1 : 0.45);
-
-      const src = studioAudioCtx.createBufferSource();
-      src.buffer = buf;
-      const hp = studioAudioCtx.createBiquadFilter();
-      hp.type = 'bandpass';
-      hp.frequency.setValueAtTime(type === 'glitch' ? 900 : 1800, now);
-
-      gain.gain.setValueAtTime(0.32 * customVol, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-      src.connect(hp);
-      hp.connect(gain);
-      src.start(now);
-    } else {
-      const bufferSize = Math.floor(studioAudioCtx.sampleRate * 0.42);
-      const buffer = studioAudioCtx.createBuffer(1, bufferSize, studioAudioCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-
-      const noise = studioAudioCtx.createBufferSource();
-      noise.buffer = buffer;
-      const filter = studioAudioCtx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.Q.value = 2.2;
-      filter.frequency.setValueAtTime(220, now);
-      filter.frequency.exponentialRampToValueAtTime(1900, now + 0.18);
-      filter.frequency.exponentialRampToValueAtTime(280, now + 0.42);
-
-      gain.gain.setValueAtTime(0.01 * customVol, now);
-      gain.gain.linearRampToValueAtTime(0.34 * customVol, now + 0.17);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-
-      noise.connect(filter);
-      filter.connect(gain);
-      noise.start(now);
-    }
-  }
-
-  function startAiAmbientBgm(mood = 'yt_lofi', vol = 0.2) {
-    initStudioAudio();
-    const presets = {
-      sneaky_satire: { notes: [293.66, 349.23, 392.00, 440.00], type: 'triangle', tempoMs: 280 },
-      tiktok_upbeat: { notes: [261.63, 329.63, 392.00, 523.25], type: 'sine', tempoMs: 220 },
-      yt_lofi: { notes: [174.61, 220.00, 261.63, 329.63], type: 'sine', tempoMs: 520 },
-      yt_doc: { notes: [146.83, 220.00, 293.66, 369.99], type: 'sine', tempoMs: 460 },
-      mystery: { notes: [110.00, 130.81, 164.81, 123.47], type: 'triangle', tempoMs: 480 }
-    };
-    const cfg = presets[mood] || presets.yt_lofi;
-    const masterGain = studioAudioCtx.createGain();
-    masterGain.gain.setValueAtTime(Math.max(0.01, vol * 0.28), studioAudioCtx.currentTime);
-    masterGain.connect(studioAudioCtx.destination);
-    masterGain.connect(studioAudioDest);
-
-    const osc = studioAudioCtx.createOscillator();
-    osc.type = cfg.type;
-    osc.frequency.setValueAtTime(cfg.notes[0], studioAudioCtx.currentTime);
-    osc.connect(masterGain);
-    osc.start();
-
-    let stepIdx = 0;
-    const intervalId = setInterval(() => {
-      if (!studioAudioCtx || isPaused) return;
-      stepIdx = (stepIdx + 1) % cfg.notes.length;
-      osc.frequency.setTargetAtTime(cfg.notes[stepIdx], studioAudioCtx.currentTime, 0.05);
-    }, cfg.tempoMs);
-
-    return () => {
-      clearInterval(intervalId);
-      try { osc.stop(); } catch (e) {}
-    };
-  }
-
-  function speakBrowserAsync(text) {
-    return new Promise(resolve => {
-      speechSynthesis.cancel();
-      const cleanNarration = (text || '').replace(/[*#_~`]+/g, '').trim();
-      const u = new SpeechSynthesisUtterance(cleanNarration);
-      const chosen = speechSynthesis.getVoices().find(v => v.name === document.getElementById('voiceSelect').value);
-      if (chosen) {
-        u.voice = chosen;
-        u.lang = chosen.lang;
-      } else {
-        u.lang = 'id-ID';
-      }
-      u.rate = parseFloat(document.getElementById('speechRate').value);
-      u.pitch = parseFloat(document.getElementById('speechPitch')?.value || '1.0');
-      const timer = setTimeout(resolve, Math.max(3000, cleanNarration.length * 80));
-      u.onend = () => { clearTimeout(timer); resolve(); };
-      u.onerror = () => { clearTimeout(timer); resolve(); };
-      speechSynthesis.speak(u);
-    });
-  }
-
-  function startOrResumePreview(shouldRecord) {
-    if (scenes.length === 0) return alert('Pastikan scene sudah dibuat terlebih dahulu!');
-    if (isPlaying && isPaused && !shouldRecord) {
-      isPaused = false;
-      if (activeExtAudioEl) activeExtAudioEl.play().catch(() => {});
-      if (activeBgmAudioEl) activeBgmAudioEl.play().catch(() => {});
-      document.getElementById('btnStudioStart').textContent = '▶️ Mulai Video';
-      setStatus('▶️ Melanjutkan pratinjau...');
-      return;
-    }
-    if (isPlaying) return;
-    playAndRender(shouldRecord);
-  }
-
-  function togglePausePreview() {
-    if (!isPlaying) {
-      setStatus('⏹️ Pratinjau dalam posisi berhenti.');
-      return;
-    }
-    isPaused = !isPaused;
-    if (isPaused) {
-      speechSynthesis.cancel();
-      if (activeExtAudioEl) activeExtAudioEl.pause();
-      if (activeBgmAudioEl) activeBgmAudioEl.pause();
-      document.getElementById('btnStudioStart').textContent = '▶️ Lanjutkan';
-      setStatus('⏸️ Dijeda di ' + formatTimeSec(currentElapsedSec) + '. Klik Lanjutkan atau Ulang.');
-    } else {
-      if (activeExtAudioEl) activeExtAudioEl.play().catch(() => {});
-      if (activeBgmAudioEl) activeBgmAudioEl.play().catch(() => {});
-      document.getElementById('btnStudioStart').textContent = '▶️ Mulai Video';
-      setStatus('▶️ Melanjutkan pemutaran...');
-    }
-  }
-
-  function resetPreviewStudio() {
-    abortPlaybackRequested = true;
-    isPaused = false;
-    speechSynthesis.cancel();
-    if (activeTestAudio) {
-      activeTestAudio.pause();
-      activeTestAudio.currentTime = 0;
-      activeTestAudio = null;
-    }
-    if (activeExtAudioEl) {
-      activeExtAudioEl.pause();
-      activeExtAudioEl.currentTime = 0;
-    }
-    if (activeBgmAudioEl) {
-      activeBgmAudioEl.pause();
-      activeBgmAudioEl.currentTime = 0;
-    }
-    resumeSceneIndex = 0;
-    resumeSceneProgress = 0;
-    currentElapsedSec = 0;
-    updateEstimatedDurationBadge();
-    if (scenes.length > 0) {
-      drawSceneFrame(scenes[0], 0, 0, false);
-    } else {
-      drawIdleScreen();
-    }
-    document.getElementById('btnStudioStart').textContent = '▶️ Mulai Video';
-    setStatus('⏮️ Pratinjau direset ke detik 00:00.');
-  }
-
-  async function waitSegmentDuration(sceneIdx, segDurationMs, startProg, onProgressTick) {
-    let accumulatedMs = startProg * segDurationMs;
-    let lastTick = performance.now();
-
-    return new Promise(resolve => {
-      function step(now) {
-        if (abortPlaybackRequested) {
-          resolve({ aborted: true, prog: accumulatedMs / segDurationMs });
-          return;
-        }
-        if (isPaused) {
-          lastTick = now;
-          requestAnimationFrame(step);
-          return;
-        }
-        const delta = now - lastTick;
-        lastTick = now;
-        accumulatedMs = Math.min(segDurationMs, accumulatedMs + delta);
-        const prog = segDurationMs > 0 ? Math.min(1, accumulatedMs / segDurationMs) : 1;
-        resumeSceneIndex = sceneIdx;
-        resumeSceneProgress = prog;
-        onProgressTick(prog, segDurationMs - accumulatedMs);
-
-        if (accumulatedMs >= segDurationMs) {
-          resolve({ aborted: false, prog: 1 });
-          return;
-        }
-        requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    });
-  }
-
-  async function playAndRender(shouldRecord) {
-    if (isPlaying || scenes.length === 0) return alert('Pastikan scene sudah dibuat terlebih dahulu!');
-    isPlaying = true;
-    isPaused = false;
-    abortPlaybackRequested = false;
-    document.getElementById('btnPreview').disabled = true;
-    document.getElementById('btnRecord').disabled = true;
-    document.getElementById('btnStudioStart').textContent = '▶️ Mulai Video';
-
-    if (activeTestAudio) {
-      activeTestAudio.pause();
-      activeTestAudio.currentTime = 0;
-      activeTestAudio = null;
-    }
-
-    let recorder = null;
-    let chunks = [];
-    let extAudioEl = null;
-    let bgmAudioEl = null;
-
-    await initStudioAudio();
-
-    if (uploadedAudioUrl) {
-      extAudioEl = new Audio(uploadedAudioUrl);
-      extAudioEl.crossOrigin = 'anonymous';
-      activeExtAudioEl = extAudioEl;
-      await new Promise((resolve, reject) => {
-        if (extAudioEl.readyState >= 1) return resolve();
-        extAudioEl.onloadedmetadata = () => resolve();
-        extAudioEl.onerror = () => reject(new Error('Gagal memuat metadata audio upload'));
-      });
-
-      if (!extAudioSourceNode) {
-        extAudioSourceNode = studioAudioCtx.createMediaElementSource(extAudioEl);
-        extAudioSourceNode.connect(studioAudioCtx.destination);
-        extAudioSourceNode.connect(studioAudioDest);
-      }
-    }
-
-    const bgmFile = document.getElementById('bgmUpload').files[0];
-    const baseBgmVol = parseInt(document.getElementById('bgmVol').value) / 100;
-    const autoDuck = document.getElementById('chkAutoDuck').checked;
-
-    if (bgmFile) {
-      bgmAudioEl = new Audio(URL.createObjectURL(bgmFile));
-      bgmAudioEl.volume = autoDuck ? baseBgmVol * 0.45 : baseBgmVol;
-      bgmAudioEl.loop = true;
-      activeBgmAudioEl = bgmAudioEl;
-      if (!bgmAudioEl._srcNode) {
-        bgmAudioEl._srcNode = studioAudioCtx.createMediaElementSource(bgmAudioEl);
-        bgmAudioEl._srcNode.connect(studioAudioCtx.destination);
-        bgmAudioEl._srcNode.connect(studioAudioDest);
-      }
-    }
-
-    const recCfg = getBestRecorderConfig();
-    const outExt = recCfg.ext;
-    const outMime = recCfg.mimeType || 'video/webm';
-
-    if (shouldRecord) {
-      resumeSceneIndex = 0;
-      resumeSceneProgress = 0;
-
-      setStatus('⏺️ Sedang merender video (.mp4) & menyinkronkan audio... Jangan tutup tab ini.');
-      const canvasStream = canvas.captureStream(24);
-      const combinedStream = new MediaStream([
-        ...canvasStream.getVideoTracks(),
-        ...studioAudioDest.stream.getAudioTracks()
-      ]);
-
-      const recOptions = recCfg.mimeType
-        ? { mimeType: recCfg.mimeType, videoBitsPerSecond: 4500000 }
-        : { videoBitsPerSecond: 4500000 };
-      recorder = new MediaRecorder(combinedStream, recOptions);
-
-      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-      recorder.onstop = async () => {
-        const rawBlob = new Blob(chunks, { type: outMime });
-        let finalBlob = rawBlob;
-        if (outExt !== 'mp4') {
-          setStatus('🔄 Mengonversi hasil rekaman ke format .mp4 agar kompatibel di laptop & HP...');
-          finalBlob = await convertBlobToMp4(rawBlob);
-        }
-        const filename = `pratama-studio-${Date.now()}.mp4`;
-        await saveRenderedVideoToDb(finalBlob, filename);
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(finalBlob);
-        a.download = filename;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-        setStatus(`✅ Render selesai! File video (${filename}) tersimpan di browser & terunduh ke Downloads.`);
-      };
-      recorder.start(250);
-    } else {
-      setStatus('▶️ Memutar pratinjau lengkap...');
-    }
-
-    let stopAiBgm = null;
-    if (bgmAudioEl) {
-      bgmAudioEl.play().catch(() => {});
-    } else {
-      const presetVal = document.getElementById('aiBgmPreset')?.value || 'auto';
-      const moodToPlay = presetVal === 'auto' ? (window.aiDetectedMood || 'yt_lofi') : presetVal;
-      stopAiBgm = startAiAmbientBgm(moodToPlay, autoDuck ? baseBgmVol * 0.45 : baseBgmVol);
-    }
-
-    try {
-      if (extAudioEl) {
-        const totalDurMs = Math.max(2000, extAudioEl.duration * 1000);
-        const perSceneMs = totalDurMs / scenes.length;
-        totalDurationSec = totalDurMs / 1000;
-        const startIdx = shouldRecord ? 0 : resumeSceneIndex;
-        extAudioEl.currentTime = (startIdx * perSceneMs) / 1000;
-        await extAudioEl.play().catch(() => {});
-
-        for (let i = startIdx; i < scenes.length; i++) {
-          if (abortPlaybackRequested) break;
-          playAiSfx(scenes[i].sfxType || 'whoosh');
-          const isLastScene = (i === scenes.length - 1);
-          let lastChunkIdx = -1;
-          let ctaSoundPlayed = false;
-
-          const resSeg = await waitSegmentDuration(i, perSceneMs, i === startIdx ? resumeSceneProgress : 0, (prog, remainingMs) => {
-            const showCta = isLastScene && (remainingMs <= 3000);
-            currentElapsedSec = ((i + prog) * perSceneMs) / 1000;
-            updateTimerDisplay(currentElapsedSec, totalDurationSec);
-
-            const wordsLen = (scenes[i].narration || '').trim().split(/\s+/).length;
-            const chunkSize = parseInt(document.getElementById('subWordsPerChunk')?.value || '3');
-            const wIdxNow = Math.min(wordsLen - 1, Math.floor(prog * wordsLen));
-            const curChunk = Math.floor(wIdxNow / chunkSize);
-            if (curChunk !== lastChunkIdx) {
-              lastChunkIdx = curChunk;
-              if (document.getElementById('chkSubPop')?.checked && prog > 0.05) {
-                playAiSfx('pop', 0.25);
-              }
-            }
-            if (showCta && !ctaSoundPlayed && document.getElementById('chkOutroChime')?.checked) {
-              ctaSoundPlayed = true;
-              playAiSfx('ding', 0.75);
-            }
-            drawSceneFrame(scenes[i], prog, i, showCta);
-          });
-
-          if (resSeg.aborted) break;
-        }
-
-        extAudioEl.pause();
-        extAudioEl.currentTime = 0;
-      } else {
-        const useBrowserVoice = document.getElementById('chkUseBrowserVoice').checked;
-        const sceneDurations = scenes.map(sc => estimateSceneDurationMs(sc));
-        totalDurationSec = sceneDurations.reduce((a, b) => a + b, 0) / 1000;
-        const startIdx = shouldRecord ? 0 : resumeSceneIndex;
-
-        for (let i = startIdx; i < scenes.length; i++) {
-          if (abortPlaybackRequested) break;
-          playAiSfx(scenes[i].sfxType || 'whoosh');
-          const isLastScene = (i === scenes.length - 1);
-          let lastChunkIdx = -1;
-          let ctaSoundPlayed = false;
-
-          let sceneAudioEl = null;
-          let segDurationMs = sceneDurations[i];
-
-          if (scenes[i].audioUrl) {
-            sceneAudioEl = new Audio(scenes[i].audioUrl);
-            sceneAudioEl.crossOrigin = 'anonymous';
-            activeExtAudioEl = sceneAudioEl;
-            await new Promise(resolve => {
-              if (sceneAudioEl.readyState >= 1) return resolve();
-              sceneAudioEl.onloadedmetadata = () => resolve();
-              sceneAudioEl.onerror = () => resolve();
-            });
-            if (isFinite(sceneAudioEl.duration) && sceneAudioEl.duration > 0) {
-              segDurationMs = sceneAudioEl.duration * 1000;
-              scenes[i].audioDurationSec = Number(sceneAudioEl.duration.toFixed(2));
-            }
-            if (!scenes[i]._audioSourceNode) {
-              scenes[i]._audioSourceNode = studioAudioCtx.createMediaElementSource(sceneAudioEl);
-              scenes[i]._audioSourceNode.connect(studioAudioCtx.destination);
-              scenes[i]._audioSourceNode.connect(studioAudioDest);
-            }
-            sceneAudioEl.currentTime = (i === startIdx && resumeSceneProgress > 0 && !shouldRecord)
-              ? (resumeSceneProgress * segDurationMs) / 1000
-              : 0;
-            await sceneAudioEl.play().catch(() => {});
-          }
-
-          const animPromise = waitSegmentDuration(i, segDurationMs, (i === startIdx && !shouldRecord) ? resumeSceneProgress : 0, (prog, remainingMs) => {
-            const showCta = isLastScene && (remainingMs <= 3000);
-            const elapsedBeforeScene = sceneDurations.slice(0, i).reduce((a, b) => a + b, 0);
-            currentElapsedSec = (elapsedBeforeScene + (prog * segDurationMs)) / 1000;
-            updateTimerDisplay(currentElapsedSec, totalDurationSec);
-
-            const wordsLen = (scenes[i].narration || '').trim().split(/\s+/).length;
-            const chunkSize = parseInt(document.getElementById('subWordsPerChunk')?.value || '3');
-            const wIdxNow = Math.min(wordsLen - 1, Math.floor(prog * wordsLen));
-            const curChunk = Math.floor(wIdxNow / chunkSize);
-            if (curChunk !== lastChunkIdx) {
-              lastChunkIdx = curChunk;
-              if (document.getElementById('chkSubPop')?.checked && prog > 0.05) {
-                playAiSfx('pop', 0.25);
-              }
-            }
-            if (showCta && !ctaSoundPlayed && document.getElementById('chkOutroChime')?.checked) {
-              ctaSoundPlayed = true;
-              playAiSfx('ding', 0.75);
-            }
-            drawSceneFrame(scenes[i], prog, i, showCta);
-          });
-
-          if (sceneAudioEl) {
-            await animPromise;
-            sceneAudioEl.pause();
-            sceneAudioEl.currentTime = 0;
-            activeExtAudioEl = null;
-          } else if (useBrowserVoice) {
-            await Promise.all([animPromise, speakBrowserAsync(scenes[i].narration)]);
-            if (!abortPlaybackRequested) await new Promise(r => setTimeout(r, 350));
-          } else {
-            await animPromise;
-          }
-        }
-      }
-
-      if (!abortPlaybackRequested) {
-        resumeSceneIndex = 0;
-        resumeSceneProgress = 0;
-        currentElapsedSec = totalDurationSec;
-        updateTimerDisplay(currentElapsedSec, totalDurationSec);
-      }
-    } finally {
-      if (stopAiBgm) stopAiBgm();
-      if (bgmAudioEl) {
-        bgmAudioEl.volume = baseBgmVol;
-        bgmAudioEl.pause();
-      }
-      activeExtAudioEl = null;
-      activeBgmAudioEl = null;
-
-      if (recorder && recorder.state !== 'inactive') {
-        recorder.stop();
-      } else if (!abortPlaybackRequested) {
-        setStatus('✅ Pratinjau selesai.');
-      }
-
-      isPlaying = false;
-      isPaused = false;
-      abortPlaybackRequested = false;
-      document.getElementById('btnStudioStart').textContent = '▶️ Mulai Video';
-      document.getElementById('btnPreview').disabled = false;
-      document.getElementById('btnRecord').disabled = false;
-    }
-  }
-
-  function imageToCompactDataUrl(img, maxW = 360, quality = 0.65) {
-    try {
-      if (!img || !img.width || !img.height) return null;
-      const scale = Math.min(1, maxW / img.width);
-      const cw = Math.max(1, Math.round(img.width * scale));
-      const ch = Math.max(1, Math.round(img.height * scale));
-      const c = document.createElement('canvas');
-      c.width = cw;
-      c.height = ch;
-      const cctx = c.getContext('2d');
-      cctx.drawImage(img, 0, 0, cw, ch);
-      return c.toDataURL('image/jpeg', quality);
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function buildCurrentProjectPayload(existingId = null) {
-    const idToUse = existingId || activeProjectId || (Date.now() + '_' + Math.random().toString(36).slice(2, 7));
-    return {
-      id: idToUse,
-      savedAt: new Date().toLocaleString('id-ID'),
-      topic: document.getElementById('topic').value,
-      ratio: document.getElementById('aspectRatio').value,
-      exportFormat: 'mp4',
-      usePart: document.getElementById('chkUsePart').checked,
-      partNumber: document.getElementById('partNumber').value,
-      partHookText: document.getElementById('partHookText').value,
-      titleHookText: document.getElementById('titleHookText').value,
-      showHookOverlay: document.getElementById('chkShowHookOverlay').checked,
-      hookDurationSec: document.getElementById('hookDurationSec')?.value || '0',
-      hookFont: document.getElementById('hookFont').value,
-      partBadgeColor: document.getElementById('partBadgeColor').value,
-      titleHookColor: document.getElementById('titleHookColor').value,
-      hookSize: document.getElementById('hookSize').value,
-      hookBgBox: document.getElementById('hookBgBox').checked,
-      hookGridPos: hookGridPos,
-      characters: characters.map(c => ({ name: c.name, autoDesc: c.autoDesc })),
-      fullScript: document.getElementById('fullScriptBox').value,
-      wmText: document.getElementById('wmText').value,
-      scenes: scenes.map(s => ({
-        narration: s.narration,
-        imagePrompt: s.imagePrompt,
-        isTextCard: false,
-        sfxType: s.sfxType || 'whoosh',
-        targetSec: s.targetSec || 0,
-        imageData: s.imageObj ? imageToCompactDataUrl(s.imageObj) : null
-      }))
-    };
-  }
-
-  function getHistoryList() {
-    try {
-      const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function saveProjectLocal(options = {}) {
-    const { silent = false } = options;
-    const payload = buildCurrentProjectPayload();
-    activeProjectId = payload.id;
-
-    const list = getHistoryList();
-    const existingIdx = list.findIndex(item => item.id === payload.id);
-
-    if (existingIdx !== -1) {
-      list[existingIdx] = payload;
-    } else {
-      list.unshift(payload);
-      if (list.length > MAX_HISTORY_ITEMS) {
-        list.length = MAX_HISTORY_ITEMS;
-      }
-    }
-
-    const partLabel = payload.usePart ? ` (Part ${String(payload.partNumber || '1').padStart(2, '0')})` : '';
-    const statusMsg = existingIdx !== -1
-      ? `💾 Proyek${partLabel} diperbarui di Riwayat (tidak digandakan).`
-      : `💾 Proyek${partLabel} & gambar scene disimpan ke riwayat! Total: ${list.length} item.`;
-
-    try {
-      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list));
-      const litePayload = {
-        ...payload,
-        scenes: payload.scenes.map(({ imageData, ...rest }) => rest)
-      };
-      localStorage.setItem('pratama_last_project', JSON.stringify(litePayload));
-      if (!silent) setStatus(statusMsg);
-    } catch (e) {
-      const fallbackList = list.map((item, i) => i === 0 ? item : {
-        ...item,
-        scenes: (item.scenes || []).map(({ imageData, ...rest }) => rest)
-      });
-      try {
-        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(fallbackList));
-        if (!silent) setStatus(`💾 Proyek${partLabel} diperbarui (gambar lama diringkas agar memori browser aman).`);
-      } catch (err2) {
-        if (!silent) setStatus('⚠️ Penyimpanan browser penuh. Hapus beberapa item lama di Riwayat.');
-      }
-    }
-    renderHistoryModal();
-    return existingIdx !== -1;
-  }
-
-  function applyProjectData(data, continueNextPart = false) {
-    if (!data) return;
-    activeProjectId = continueNextPart ? null : (data.id || null);
-
-    document.getElementById('topic').value = data.topic || '';
-    document.getElementById('aspectRatio').value = data.ratio || '9:16';
-    if (document.getElementById('exportFormat')) {
-      document.getElementById('exportFormat').value = 'mp4';
-      updateExportFormatUI();
-    }
-
-    const usePartVal = continueNextPart ? true : Boolean(data.usePart);
-    document.getElementById('chkUsePart').checked = usePartVal;
-
-    const basePartNum = parseInt(data.partNumber || '1', 10) || 1;
-    const targetPartNum = continueNextPart ? basePartNum + 1 : basePartNum;
-    document.getElementById('partNumber').value = targetPartNum;
-
-    const partHookEl = document.getElementById('partHookText');
-    const titleHookEl = document.getElementById('titleHookText');
-
-    if (continueNextPart) {
-      const paddedPart = String(targetPartNum).padStart(2, '0');
-      partHookEl.value = `PART ${paddedPart} • SERU`;
-      partHookEl.dataset.manual = '';
-      if (data.titleHookText) {
-        titleHookEl.value = data.titleHookText;
-        titleHookEl.dataset.manual = '1';
-      }
-    } else {
-      if (data.partHookText) {
-        partHookEl.value = data.partHookText;
-        partHookEl.dataset.manual = '1';
-      } else {
-        partHookEl.value = '';
-        partHookEl.dataset.manual = '';
-      }
-      if (data.titleHookText) {
-        titleHookEl.value = data.titleHookText;
-        titleHookEl.dataset.manual = '1';
-      } else {
-        titleHookEl.value = '';
-        titleHookEl.dataset.manual = '';
-      }
-    }
-
-    document.getElementById('chkShowHookOverlay').checked = data.showHookOverlay !== false;
-    if (data.hookDurationSec && document.getElementById('hookDurationSec')) {
-      document.getElementById('hookDurationSec').value = data.hookDurationSec;
-    }
-    if (data.hookFont) document.getElementById('hookFont').value = data.hookFont;
-    if (data.partBadgeColor) document.getElementById('partBadgeColor').value = data.partBadgeColor;
-    if (data.titleHookColor) document.getElementById('titleHookColor').value = data.titleHookColor;
-    if (data.hookSize) {
-      document.getElementById('hookSize').value = data.hookSize;
-      document.getElementById('hookSizeVal').textContent = data.hookSize;
-    }
-    document.getElementById('hookBgBox').checked = Boolean(data.hookBgBox);
-    if (typeof data.hookGridPos === 'number') {
-      hookGridPos = data.hookGridPos;
-      document.querySelectorAll('#hookPosGrid .pos-cell').forEach((el, idx) => el.classList.toggle('active', idx === hookGridPos));
-    }
-    togglePartControls();
-
-    document.getElementById('fullScriptBox').value = continueNextPart ? '' : (data.fullScript || '');
-    if (data.wmText) document.getElementById('wmText').value = data.wmText;
-
-    if (data.characters && data.characters.length > 0) {
-      characters = [];
-      data.characters.forEach(c => addCharacterSlot(c.name, '', c.autoDesc));
-    }
-
-    scenes = continueNextPart
-      ? []
-      : (data.scenes || []).map(s => {
-          const sc = {
-            ...s,
-            isTextCard: false,
-            sfxType: s.sfxType || 'whoosh',
-            targetSec: s.targetSec || 0,
-            audioDurationSec: 0,
-            imageObj: null,
-            audioUrl: null,
-            audioName: '',
-            _audioSourceNode: null
+        const raw = localStorage.getItem(STATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          studioState = {
+            ...studioState,
+            ...parsed,
+            agendaNotes: parsed.agendaNotes && typeof parsed.agendaNotes === "object" ? parsed.agendaNotes : {}
           };
-          if (s.imageData) {
-            const restoredImg = new Image();
-            restoredImg.onload = () => {
-              sc.imageObj = restoredImg;
-              renderSceneGrid();
-              previewSampleStyle();
-            };
-            restoredImg.src = s.imageData;
-          }
-          return sc;
+        }
+      } catch {
+        // Abaikan jika JSON rusak
+      }
+    }
+
+    function saveStateToStorage() {
+      studioState.durationSec = Math.min(Math.max(Number(document.getElementById("targetSecondsInput").value) || 60, 5), 600);
+      studioState.stepSec = Math.max(Number(document.getElementById("secondStepSelect").value) || 5, 1);
+      studioState.masterNarration = document.getElementById("masterNarrationInput").value || "";
+      studioState.rate = parseFloat(document.getElementById("rateSlider").value) || 1.05;
+      studioState.volume = parseFloat(document.getElementById("volSlider").value) ?? 1;
+      studioState.pitch = parseFloat(document.getElementById("pitchSlider").value) || 1;
+      studioState.selectedBgm = document.getElementById("selectedBgmSelect").value || "";
+      studioState.selectedSfx = document.getElementById("selectedSfxSelect").value || "";
+
+      localStorage.setItem(STATE_KEY, JSON.stringify(studioState));
+      refreshAllUI();
+      setStatus("Konfigurasi timeline detik tersimpan.");
+    }
+
+    function syncPresetDropdown(sec) {
+      const presetEl = document.getElementById("durationPresetSelect");
+      const match = Array.from(presetEl.options).find(
+        (o) => o.value !== "custom" && Number(o.value) === Number(sec)
+      );
+      presetEl.value = match ? match.value : "custom";
+    }
+
+    function getEffectiveTotalSeconds() {
+      if (studioState.narratorDurationSec && studioState.narratorDurationSec > 0) {
+        return Math.min(Math.round(studioState.narratorDurationSec), 600);
+      }
+      return Math.min(Math.max(Number(studioState.durationSec) || 60, 5), 600);
+    }
+
+    // Membagi naskah narator secara merata per detik mulai dari detik ke-0
+    function buildSecondBySecondSlots() {
+      const totalSec = getEffectiveTotalSeconds();
+      const stepSec = Math.max(Number(studioState.stepSec) || 5, 1);
+      const words = (studioState.masterNarration || "").trim().split(/\s+/).filter(Boolean);
+
+      const slots = [];
+      let wordCursor = 0;
+
+      for (let sec = 0; sec < totalSec; sec += stepSec) {
+        const endSec = Math.min(sec + stepSec, totalSec);
+        const slotLen = endSec - sec;
+        const remainingSlots = Math.max(Math.ceil((totalSec - sec) / stepSec), 1);
+        const remainingWords = Math.max(words.length - wordCursor, 0);
+        const takeCount =
+          endSec === totalSec
+            ? remainingWords
+            : Math.round(remainingWords / remainingSlots);
+
+        const chunkWords = words.slice(wordCursor, wordCursor + takeCount);
+        wordCursor += chunkWords.length;
+
+        slots.push({
+          startSec: sec,
+          endSec,
+          durationSec: slotLen,
+          narrationChunk: chunkWords.join(" "),
+          note: studioState.agendaNotes[String(sec)] || ""
         });
+      }
 
-    currentElapsedSec = 0;
-    resumeSceneIndex = 0;
-    resumeSceneProgress = 0;
-    updateEstimatedDurationBadge();
-    updateCanvasAspect();
-    renderSceneGrid();
-    closeHistoryModal();
-
-    if (continueNextPart) {
-      goStep(2);
-      setStatus(`⏭️ Siap membuat Part ${targetPartNum} dari "${data.topic || 'Proyek'}"! Klik Tulis Naskah untuk melanjutkan cerita.`);
-    } else {
-      setStatus(`📂 Proyek "${data.topic || 'Tanpa Judul'}" dimuat dari riwayat (termasuk gambar yang tersimpan).`);
-    }
-  }
-
-  function deleteHistoryItem(idx) {
-    const list = getHistoryList();
-    const target = list[idx];
-    if (!target) return;
-
-    const labelProyek = target.topic ? `"${target.topic}"` : 'proyek ini';
-    const yakinHapus = confirm(`Apakah Anda yakin ingin menghapus proyek ${labelProyek}?\n\nPilih OK untuk Ya (hapus permanen dari riwayat) atau Batal untuk Tidak.`);
-    if (!yakinHapus) {
-      setStatus(`↩️ Batal menghapus proyek ${labelProyek}.`);
-      return;
+      return slots;
     }
 
-    const removed = list[idx];
-    list.splice(idx, 1);
-    if (removed && removed.id === activeProjectId) {
-      activeProjectId = null;
-    }
-    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list));
-    renderHistoryModal();
-    setStatus(`🗑️ Proyek ${labelProyek} sudah dihapus dari riwayat.`);
-  }
+    function refreshDurationBadge() {
+      const totalSec = getEffectiveTotalSeconds();
+      const badge = document.getElementById("totalDurationBadge");
+      badge.classList.remove("is-short", "is-ideal", "is-long");
 
-  function renderHistoryModal() {
-    const container = document.getElementById('historyListContainer');
-    if (!container) return;
-    const list = getHistoryList();
+      if (totalSec < 30) {
+        badge.classList.add("is-short");
+      } else if (totalSec <= 60) {
+        badge.classList.add("is-ideal");
+      } else {
+        badge.classList.add("is-long");
+      }
 
-    if (list.length === 0) {
-      container.innerHTML = `<div class="sub-box" style="text-align:center; color:#94a3b8; font-size:0.84rem;">
-        Belum ada proyek tersimpan di riwayat. Klik <b>💾 Simpan</b> untuk menambahkan proyek baru.
-      </div>`;
-      return;
+      const sourceLabel = studioState.narratorDurationSec ? "Audio Narator" : "Pilihan Detik";
+      badge.textContent = `Durasi (${sourceLabel}): ${totalSec} dtk (${formatTime(totalSec)})`;
     }
 
-    container.innerHTML = '';
-    list.forEach((item, idx) => {
-      const partTag = item.usePart ? `Part ${String(item.partNumber || '1').padStart(2, '0')} • ` : '';
-      const scCount = Array.isArray(item.scenes) ? item.scenes.length : 0;
-      const imgCount = Array.isArray(item.scenes) ? item.scenes.filter(s => Boolean(s.imageData)).length : 0;
-      const row = document.createElement('div');
-      row.className = 'history-item';
-      row.innerHTML = `
-        <div style="flex:1; min-width:210px;">
-          <div class="history-item-title">${partTag}${item.topic || 'Tanpa Judul'}</div>
-          <div class="history-item-meta">${item.savedAt || '-'} • ${scCount} scene (${imgCount} gambar tersimpan) • ${item.ratio || '9:16'}</div>
-        </div>
-        <div class="history-item-actions">
-          <button type="button" class="btn-secondary btn-sm" onclick="applyProjectData(getHistoryList()[${idx}], false)">📂 Muat</button>
-          <button type="button" class="btn-secondary btn-sm" style="color:#38bdf8;" onclick="applyProjectData(getHistoryList()[${idx}], true)">⏭️ Lanjut Part</button>
-          <button type="button" class="btn-secondary btn-sm" style="color:#f87171;" onclick="deleteHistoryItem(${idx})">🗑️</button>
-        </div>
-      `;
-      container.appendChild(row);
+    function refreshAgendaSelectAndList(currentAudioSec = 0) {
+      const slots = buildSecondBySecondSlots();
+      const totalSec = getEffectiveTotalSeconds();
+      const selectEl = document.getElementById("agendaSecondSelect");
+      const listEl = document.getElementById("secondsTimelineList");
+      const pointerEl = document.getElementById("timelinePointerText");
+
+      const prevSelected = selectEl.value;
+      selectEl.innerHTML = "";
+
+      slots.forEach((slot) => {
+        const label = `${formatTime(slot.startSec)} – ${formatTime(slot.endSec)} (detik ${slot.startSec}–${slot.endSec})`;
+        selectEl.add(new Option(label, String(slot.startSec)));
+      });
+
+      if (prevSelected && Array.from(selectEl.options).some((o) => o.value === prevSelected)) {
+        selectEl.value = prevSelected;
+      }
+
+      const activeSecKey = selectEl.value || "0";
+      document.getElementById("agendaNoteInput").value = studioState.agendaNotes[activeSecKey] || "";
+
+      pointerEl.textContent = `Posisi Detik Audio: ${formatTime(currentAudioSec)} / ${formatTime(totalSec)}`;
+
+      listEl.innerHTML = "";
+      slots.forEach((slot) => {
+        const isCurrent = currentAudioSec >= slot.startSec && currentAudioSec < slot.endSec;
+        const div = document.createElement("div");
+        div.className = `second-item${isCurrent ? " is-current-sec" : ""}`;
+        div.innerHTML =
+          `<strong>${formatTime(slot.startSec)} – ${formatTime(slot.endSec)}</strong> ` +
+          `(Detik ${slot.startSec}s s.d. ${slot.endSec}s)<br>` +
+          `<span>Naskah: ${slot.narrationChunk || "-"}</span><br>` +
+          `<span>Catatan Visual: ${slot.note || "-"}</span>`;
+        listEl.appendChild(div);
+      });
+    }
+
+    function refreshSummaryBox() {
+      const slots = buildSecondBySecondSlots();
+      const totalSec = getEffectiveTotalSeconds();
+      const lines = [
+        `=== TIMELINE DETIK NARATOR (Total: ${totalSec} detik / ${formatTime(totalSec)}) ===`,
+        `Audio Narator: ${studioState.narratorFileName || "Belum di-upload"}`,
+        `BGM: ${studioState.selectedBgm || "-"} | SFX: ${studioState.selectedSfx || "-"}`,
+        "",
+        ...slots.map(
+          (s) =>
+            `[${formatTime(s.startSec)}–${formatTime(s.endSec)}] Detik ${s.startSec}s–${s.endSec}s | ` +
+            `Naskah: ${s.narrationChunk || "-"} | Catatan: ${s.note || "-"}`
+        )
+      ];
+      document.getElementById("timelineSummaryBox").textContent = lines.join("\n");
+    }
+
+    function refreshAllUI() {
+      document.getElementById("targetSecondsInput").value = studioState.durationSec;
+      document.getElementById("secondStepSelect").value = String(studioState.stepSec);
+      document.getElementById("masterNarrationInput").value = studioState.masterNarration;
+      document.getElementById("rateSlider").value = studioState.rate;
+      document.getElementById("volSlider").value = studioState.volume;
+      document.getElementById("pitchSlider").value = studioState.pitch;
+
+      document.getElementById("rateLabel").textContent = Number(studioState.rate).toFixed(2);
+      document.getElementById("volLabel").textContent = Math.round(Number(studioState.volume) * 100);
+      document.getElementById("pitchLabel").textContent = Number(studioState.pitch).toFixed(2);
+
+      syncPresetDropdown(studioState.durationSec);
+
+      const totalSec = getEffectiveTotalSeconds();
+      document.getElementById("step1InfoText").textContent =
+        `Total: ${totalSec} detik (${formatTime(totalSec)}) • Interval: tiap ${studioState.stepSec} detik`;
+
+      document.getElementById("narratorAudioMetaText").textContent = studioState.narratorFileName
+        ? `Audio narator terpasang: ${studioState.narratorFileName} (${formatTime(totalSec)} / ${totalSec} detik)`
+        : `Belum ada file audio narator terpasang. Menggunakan durasi Langkah 1 (${totalSec} detik).`;
+
+      refreshDurationBadge();
+      refreshAgendaSelectAndList(document.getElementById("narratorAudioPlayer").currentTime || 0);
+      refreshSummaryBox();
+    }
+
+    async function refreshAudioLibrary() {
+      audioAssets.forEach((a) => {
+        if (a.url) URL.revokeObjectURL(a.url);
+      });
+      const records = await getAllAssetsFromDB();
+      audioAssets = records.map((r) => ({ ...r, url: URL.createObjectURL(r.blob) }));
+
+      const listEl = document.getElementById("savedAudioList");
+      const bgmSel = document.getElementById("selectedBgmSelect");
+      const sfxSel = document.getElementById("selectedSfxSelect");
+
+      listEl.innerHTML = "";
+      bgmSel.innerHTML = `<option value="">-- Tanpa BGM --</option>`;
+      sfxSel.innerHTML = `<option value="">-- Tanpa SFX --</option>`;
+
+      audioAssets.forEach((asset) => {
+        const li = document.createElement("li");
+        li.textContent = `${asset.name} [${asset.category.toUpperCase()}] `;
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.textContent = "Hapus";
+        delBtn.onclick = async () => {
+          await deleteAssetFromDB(asset.name);
+          await refreshAudioLibrary();
+          setStatus(`"${asset.name}" dihapus dari pustaka.`);
+        };
+        li.appendChild(delBtn);
+        listEl.appendChild(li);
+
+        bgmSel.add(new Option(asset.name, asset.name));
+        sfxSel.add(new Option(asset.name, asset.name));
+      });
+
+      bgmSel.value = studioState.selectedBgm || "";
+      sfxSel.value = studioState.selectedSfx || "";
+    }
+
+    function stopAllSounds() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      const narPlayer = document.getElementById("narratorAudioPlayer");
+      narPlayer.pause();
+      if (previewPlayer) {
+        previewPlayer.pause();
+        previewPlayer.currentTime = 0;
+        previewPlayer = null;
+      }
+    }
+
+    function playAssetByName(name) {
+      if (!name) {
+        setStatus("Pilih file audio terlebih dahulu.");
+        return;
+      }
+      const found = audioAssets.find((a) => a.name === name);
+      if (!found) {
+        setStatus(`File "${name}" tidak ditemukan di pustaka.`);
+        return;
+      }
+      stopAllSounds();
+      previewPlayer = new Audio(found.url);
+      previewPlayer.play().catch(() => {});
+      setStatus(`Memutar: ${found.name}`);
+    }
+
+    async function exportVideoWithNarratorAudio() {
+      saveStateToStorage();
+      const narPlayer = document.getElementById("narratorAudioPlayer");
+      const totalSec = Math.min(Math.max(getEffectiveTotalSeconds(), 2), 120);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 720;
+      canvas.height = 1280;
+      const ctx = canvas.getContext("2d");
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const audioCtx = new AudioCtx();
+      const dest = audioCtx.createMediaStreamDestination();
+
+      let mediaSource = null;
+      if (narPlayer.src) {
+        mediaSource = audioCtx.createMediaElementSource(narPlayer);
+        mediaSource.connect(dest);
+        mediaSource.connect(audioCtx.destination);
+      }
+
+      const combinedStream = new MediaStream([
+        ...canvas.captureStream(30).getVideoTracks(),
+        ...dest.stream.getAudioTracks()
+      ]);
+
+      const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
+        ? "video/webm;codecs=vp9,opus"
+        : "video/webm";
+
+      const recorder = new MediaRecorder(combinedStream, { mimeType });
+      const chunks = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      const done = new Promise((resolve) => {
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "pratama-content-studio-narator.webm";
+          a.click();
+          URL.revokeObjectURL(url);
+          resolve();
+        };
+      });
+
+      setStatus("Merekam video sesuai detik audio narator...");
+      recorder.start();
+      if (narPlayer.src) {
+        narPlayer.currentTime = 0;
+        await narPlayer.play().catch(() => {});
+      }
+
+      const startTs = performance.now();
+      const slots = buildSecondBySecondSlots();
+
+      function draw(now) {
+        const elapsedSec = (now - startTs) / 1000;
+        const currentSlot =
+          slots.find((s) => elapsedSec >= s.startSec && elapsedSec < s.endSec) ||
+          slots[slots.length - 1] || { narrationChunk: studioState.masterNarration };
+
+        ctx.fillStyle = "#111520";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#4b76f5";
+        ctx.font = "bold 32px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`DETIK ${formatTime(elapsedSec)} / ${formatTime(totalSec)}`, canvas.width / 2, 220);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "34px sans-serif";
+        const textToShow = currentSlot.narrationChunk || currentSlot.note || "Narasi Utama";
+        ctx.fillText(textToShow.slice(0, 52), canvas.width / 2, 620);
+
+        const audioEnded = narPlayer.src && narPlayer.ended;
+        if (!audioEnded && elapsedSec < totalSec) {
+          requestAnimationFrame(draw);
+        } else {
+          narPlayer.pause();
+          recorder.stop();
+          audioCtx.close().catch(() => {});
+        }
+      }
+
+      requestAnimationFrame(draw);
+      await done;
+      setStatus("Export video + audio narator selesai diunduh.");
+    }
+
+    function switchStep(stepNum) {
+      document.querySelectorAll("[data-step-panel]").forEach((el) => {
+        el.style.display = el.getAttribute("data-step-panel") === String(stepNum) ? "block" : "none";
+      });
+      document.querySelectorAll(".step-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-step") === String(stepNum));
+      });
+      if (String(stepNum) === "3") {
+        refreshAgendaSelectAndList(document.getElementById("narratorAudioPlayer").currentTime || 0);
+      }
+      if (String(stepNum) === "5") {
+        refreshSummaryBox();
+      }
+    }
+
+    // Event Listeners
+    document.querySelectorAll(".step-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchStep(btn.getAttribute("data-step")));
     });
-  }
 
-  function closeHistoryModal() {
-    document.getElementById('historyModal')?.classList.remove('open');
-  }
+    document.getElementById("durationPresetSelect").addEventListener("change", (e) => {
+      if (e.target.value !== "custom") {
+        studioState.narratorDurationSec = null;
+        studioState.durationSec = Number(e.target.value);
+        document.getElementById("targetSecondsInput").value = studioState.durationSec;
+        saveStateToStorage();
+      } else {
+        document.getElementById("targetSecondsInput").focus();
+      }
+    });
 
-  function loadProjectLocal() {
-    const list = getHistoryList();
-    if (list.length === 0) {
-      const raw = localStorage.getItem('pratama_last_project');
-      if (!raw) return alert('Belum ada proyek tersimpan!');
-      applyProjectData(JSON.parse(raw), false);
-      return;
-    }
-    renderHistoryModal();
-    document.getElementById('historyModal').classList.add('open');
-  }
-</script>
+    document.getElementById("targetSecondsInput").addEventListener("input", (e) => {
+      studioState.narratorDurationSec = null;
+      studioState.durationSec = Math.min(Math.max(Number(e.target.value) || 60, 5), 600);
+      syncPresetDropdown(studioState.durationSec);
+      refreshAllUI();
+    });
+
+    document.getElementById("secondStepSelect").addEventListener("change", (e) => {
+      studioState.stepSec = Number(e.target.value) || 5;
+      refreshAllUI();
+    });
+
+    document.getElementById("masterNarrationInput").addEventListener("input", (e) => {
+      studioState.masterNarration = e.target.value;
+      refreshAgendaSelectAndList(document.getElementById("narratorAudioPlayer").currentTime || 0);
+      refreshSummaryBox();
+    });
+
+    document.getElementById("narratorAudioFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (narratorAudioObjectUrl) URL.revokeObjectURL(narratorAudioObjectUrl);
+      narratorAudioObjectUrl = URL.createObjectURL(file);
+
+      const player = document.getElementById("narratorAudioPlayer");
+      player.src = narratorAudioObjectUrl;
+      studioState.narratorFileName = file.name;
+
+      player.onloadedmetadata = () => {
+        if (player.duration && isFinite(player.duration)) {
+          studioState.narratorDurationSec = player.duration;
+          studioState.durationSec = Math.min(Math.round(player.duration), 600);
+          document.getElementById("targetSecondsInput").value = studioState.durationSec;
+        }
+        saveStateToStorage();
+        setStatus(`Audio narator "${file.name}" dimuat (${getEffectiveTotalSeconds()} detik).`);
+      };
+    });
+
+    document.getElementById("playNarratorAudioBtn").addEventListener("click", () => {
+      const player = document.getElementById("narratorAudioPlayer");
+      if (!player.src) {
+        setStatus("Upload file audio narator terlebih dahulu.");
+        return;
+      }
+      stopAllSounds();
+      player.play().catch(() => {});
+    });
+
+    document.getElementById("syncSecondsToAudioBtn").addEventListener("click", () => {
+      const player = document.getElementById("narratorAudioPlayer");
+      if (player.duration && isFinite(player.duration)) {
+        studioState.narratorDurationSec = player.duration;
+        studioState.durationSec = Math.min(Math.round(player.duration), 600);
+        saveStateToStorage();
+        setStatus(`Durasi disamakan ke audio narator: ${getEffectiveTotalSeconds()} detik.`);
+      } else {
+        setStatus("Durasi file audio narator belum terbaca.");
+      }
+    });
+
+    document.getElementById("narratorAudioPlayer").addEventListener("timeupdate", (e) => {
+      refreshAgendaSelectAndList(e.target.currentTime || 0);
+    });
+
+    ["rateSlider", "volSlider", "pitchSlider"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => {
+        studioState.rate = parseFloat(document.getElementById("rateSlider").value);
+        studioState.volume = parseFloat(document.getElementById("volSlider").value);
+        studioState.pitch = parseFloat(document.getElementById("pitchSlider").value);
+        refreshAllUI();
+      });
+    });
+
+    document.getElementById("testBrowserTtsBtn").addEventListener("click", () => {
+      const text = (document.getElementById("masterNarrationInput").value || "").trim();
+      if (!text) {
+        setStatus("Isi naskah narasi terlebih dahulu.");
+        return;
+      }
+      if (!("speechSynthesis" in window)) {
+        setStatus("Browser tidak mendukung speechSynthesis.");
+        return;
+      }
+      stopAllSounds();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "id-ID";
+      utter.rate = studioState.rate;
+      utter.volume = studioState.volume;
+      utter.pitch = studioState.pitch;
+      window.speechSynthesis.speak(utter);
+      setStatus("Memutar tes tempo naskah di browser...");
+    });
+
+    document.getElementById("agendaSecondSelect").addEventListener("change", (e) => {
+      document.getElementById("agendaNoteInput").value = studioState.agendaNotes[e.target.value] || "";
+    });
+
+    document.getElementById("saveAgendaNoteBtn").addEventListener("click", () => {
+      const secKey = document.getElementById("agendaSecondSelect").value;
+      studioState.agendaNotes[secKey] = document.getElementById("agendaNoteInput").value || "";
+      saveStateToStorage();
+      setStatus(`Catatan detik ke-${secKey} disimpan.`);
+    });
+
+    document.getElementById("saveGlobalAudioBtn").addEventListener("click", async () => {
+      const input = document.getElementById("globalAudioUploadInput");
+      const cat = document.getElementById("globalAudioCategorySelect").value;
+      if (!input.files || input.files.length === 0) {
+        setStatus("Pilih minimal satu file BGM/SFX.");
+        return;
+      }
+      for (const f of input.files) {
+        await saveAssetToDB(f, cat);
+      }
+      input.value = "";
+      await refreshAudioLibrary();
+      setStatus("BGM/SFX tersimpan ke pustaka lokal.");
+    });
+
+    document.getElementById("previewBgmBtn").addEventListener("click", () => {
+      playAssetByName(document.getElementById("selectedBgmSelect").value);
+    });
+
+    document.getElementById("previewSfxBtn").addEventListener("click", () => {
+      playAssetByName(document.getElementById("selectedSfxSelect").value);
+    });
+
+    document.getElementById("saveProjectBtn").addEventListener("click", saveStateToStorage);
+    document.getElementById("stopAudioBtn").addEventListener("click", stopAllSounds);
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      saveStateToStorage();
+      const blob = new Blob([JSON.stringify(studioState, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "pratama-content-studio-timeline.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus("File JSON berhasil diunduh.");
+    });
+
+    document.getElementById("importJsonBtn").addEventListener("click", () => {
+      document.getElementById("importJsonInput").click();
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && typeof parsed === "object") {
+            studioState = {
+              ...studioState,
+              ...parsed,
+              agendaNotes: parsed.agendaNotes && typeof parsed.agendaNotes === "object" ? parsed.agendaNotes : {}
+            };
+            localStorage.setItem(STATE_KEY, JSON.stringify(studioState));
+            refreshAllUI();
+            setStatus("Data JSON berhasil diimpor.");
+          }
+        } catch {
+          setStatus("File JSON tidak valid.");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+      e.target.value = "";
+    });
+
+    document.getElementById("copySummaryBtn").addEventListener("click", async () => {
+      const txt = document.getElementById("timelineSummaryBox").textContent;
+      try {
+        await navigator.clipboard.writeText(txt);
+        setStatus("Ringkasan timeline detik disalin.");
+      } catch {
+        setStatus("Gagal menyalin otomatis, blok teks di atas secara manual.");
+      }
+    });
+
+    document.getElementById("exportVideoWithNarratorBtn").addEventListener("click", exportVideoWithNarratorAudio);
+
+    // Inisialisasi awal
+    loadSavedState();
+    switchStep(1);
+    refreshAllUI();
+    refreshAudioLibrary();
+  </script>
 </body>
 </html>
