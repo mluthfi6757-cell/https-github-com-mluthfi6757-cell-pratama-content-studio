@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pratama Content Studio Ultimate — AI Video & Auto-SFX Suite</title>
+  <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+  <script src="https://unpkg.com/@ffmpeg/util@0.12.2/dist/umd/util.js"></script>
   <style>
     :root {
       --bg-main: #060913;
@@ -22,7 +24,6 @@
       margin: 0; background: var(--bg-main); color: var(--text-main);
       padding: 14px; display: flex; flex-direction: column; align-items: center;
     }
-    /* Top Bar */
     .topbar {
       width: 100%; max-width: 1320px; background: var(--bg-panel);
       border: 1px solid var(--border); border-radius: 14px;
@@ -40,7 +41,6 @@
     .api-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .api-bar input { width: 215px; margin: 0; padding: 8px 10px; font-size: 0.82rem; }
 
-    /* Step Tabs */
     .steps-nav {
       width: 100%; max-width: 1320px; display: grid; grid-template-columns: repeat(4, 1fr);
       gap: 8px; margin-bottom: 14px;
@@ -61,7 +61,6 @@
       display: inline-flex; align-items: center; justify-content: center; font-size: 0.76rem;
     }
 
-    /* Main Layout */
     .workspace {
       width: 100%; max-width: 1320px; display: grid;
       grid-template-columns: 1fr 370px; gap: 18px; align-items: start;
@@ -105,7 +104,6 @@
     .btn-warning:disabled { background: #334155; cursor: not-allowed; }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
 
-    /* Idea Box & Style Cards */
     .idea-box, .sub-box {
       background: var(--bg-main); border: 1px solid var(--border); border-radius: 10px;
       padding: 12px; margin-bottom: 14px;
@@ -118,7 +116,7 @@
     .chip:hover { border-color: var(--accent); color: #fff; }
     .style-grid {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
-      max-height: 240px; overflow-y: auto; padding-right: 4px; margin-bottom: 12px;
+      max-height: 270px; overflow-y: auto; padding-right: 4px; margin-bottom: 12px;
     }
     .style-card {
       background: var(--bg-main); border: 2px solid var(--border); border-radius: 9px;
@@ -128,7 +126,6 @@
     .style-card strong { display: block; font-size: 0.85rem; color: #fff; margin-bottom: 2px; }
     .style-card small { font-size: 0.73rem; color: var(--text-muted); line-height: 1.3; display: block; }
 
-    /* Part & Hook Box */
     .part-toggle-row {
       display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
       margin-bottom: 10px;
@@ -144,7 +141,6 @@
       border-top: 1px dashed #253454; margin-top: 10px; padding-top: 10px;
     }
 
-    /* Scene Grid Editor */
     .scene-grid {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
       max-height: 540px; overflow-y: auto; padding-right: 4px;
@@ -157,9 +153,6 @@
     .scene-header {
       display: flex; justify-content: space-between; align-items: center;
       font-size: 0.76rem; color: var(--accent); font-weight: 700; gap: 4px;
-    }
-    .badge-type {
-      background: #1e293b; padding: 2px 7px; border-radius: 5px; font-size: 0.68rem; color: #38bdf8;
     }
     .sfx-select {
       width: auto !important; margin: 0 !important; padding: 2px 6px !important;
@@ -174,7 +167,6 @@
     .scene-card textarea { margin: 0; font-size: 0.78rem; height: 54px; }
     .scene-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
 
-    /* 9-Position Grid Picker */
     .pos-grid {
       display: grid; grid-template-columns: repeat(3, 28px); gap: 4px; margin-top: 4px;
     }
@@ -184,7 +176,6 @@
     }
     .pos-cell.active { background: var(--accent); border-color: #fff; }
 
-    /* Checkbox & Preview */
     .checkbox-group { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 12px; }
     .chk-item {
       background: var(--bg-main); border: 1px solid var(--border); padding: 8px 10px;
@@ -215,7 +206,6 @@
       margin-bottom: 10px; line-height: 1.4;
     }
 
-    /* Modal Riwayat Multi-Proyek */
     .history-modal-backdrop {
       display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8);
       z-index: 999; align-items: center; justify-content: center; padding: 16px;
@@ -237,24 +227,23 @@
 </head>
 <body>
 
-  <!-- Top Bar -->
   <div class="topbar">
     <div class="brand">
       <div class="brand-logo">P</div>
       <div>
         <h1>Pratama Content Studio Ultimate</h1>
-        <span>Suite Kreator Video AI (Auto-Motion, SFX AI & Ekspor MP4 Langsung)</span>
+        <span>Suite Kreator Video AI (24 Gaya Visual, Suara Per Scene, Musik Sosmed & MP4)</span>
       </div>
     </div>
     <div class="api-bar">
       <input type="password" id="apiKey" placeholder="Gemini API Key (AIzaSy...)" />
       <input type="password" id="polliKey" placeholder="Token Pollinations (sk_...)" />
-      <button class="btn-secondary btn-sm" onclick="saveProjectLocal()">💾 Simpan</button>
-      <button class="btn-secondary btn-sm" onclick="loadProjectLocal()">📂 Riwayat</button>
+      <button type="button" class="btn-secondary btn-sm" onclick="if (confirm('Simpan proyek aktif ke Riwayat lalu mulai proyek baru dari awal?')) startNewVideoProject(true)">➕ Buat Baru</button>
+      <button type="button" class="btn-secondary btn-sm" onclick="saveProjectLocal()">💾 Simpan</button>
+      <button type="button" class="btn-secondary btn-sm" onclick="loadProjectLocal()">📂 Riwayat</button>
     </div>
   </div>
 
-  <!-- 4 Langkah Navigasi -->
   <div class="steps-nav">
     <button class="step-btn active" id="nav-1" onclick="goStep(1)"><span class="step-num">1</span> Siapkan Video</button>
     <button class="step-btn" id="nav-2" onclick="goStep(2)"><span class="step-num">2</span> Naskah & Suara</button>
@@ -263,7 +252,6 @@
   </div>
 
   <div class="workspace">
-    <!-- Kolom Kiri -->
     <div class="panel">
 
       <!-- LANGKAH 1 -->
@@ -291,7 +279,7 @@
           <div class="idea-chips" id="ideaChips"></div>
         </div>
 
-        <label>Pilih Gaya Visual</label>
+        <label>Pilih Gaya Visual (24 Gaya Siap Pakai)</label>
         <div class="style-grid" id="styleGrid"></div>
 
         <div class="grid-2">
@@ -313,7 +301,6 @@
           </div>
         </div>
 
-        <!-- Multi-Karakter -->
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
           <label style="margin:0;">Konsistensi Tokoh / Karakter (Opsional)</label>
           <button type="button" class="btn-secondary btn-sm" onclick="addCharacterSlot()">+ Tambah Karakter</button>
@@ -351,7 +338,6 @@
           </div>
         </div>
 
-        <!-- Centang Mode Part & Hook Judul Estetik -->
         <div class="sub-box">
           <div class="part-toggle-row">
             <label style="color:#38bdf8;">
@@ -389,7 +375,6 @@
             </div>
           </div>
 
-          <!-- Pengaturan Jenis Huruf, Warna, Posisi & Ukuran Hook -->
           <div class="hook-style-panel">
             <div class="grid-3">
               <div>
@@ -440,13 +425,14 @@
         </div>
 
         <div class="sub-box">
-          <strong style="color:#38bdf8; display:block; margin-bottom:6px;">🎙️ Pilihan Suara Narator:</strong>
+          <strong style="color:#38bdf8; display:block; margin-bottom:6px;">🎙️ Alur Suara Moderator Per Scene (Web TTS):</strong>
           <div style="font-size:0.8rem; color:#cbd5e1; margin-bottom:8px;">
-            <b>Paling Rapi Per Adegan:</b> Kamu bisa mengunggah audio per scene langsung di kartu scene pada Langkah 3, atau mengunggah 1 audio gabungan di bawah.
+            <b>Mode Per Scene (Direkomendasikan):</b> Salin teks per scene di Langkah 3, buat suara moderator di web TTS (seperti Google AI Studio Speech, ElevenLabs, atau TTSMaker), lalu unggah ke <b>Audio Moderator #N</b>. Durasi scene & sorot subtitle otomatis mengikuti panjang suara moderator.
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-            <button type="button" class="btn-secondary btn-sm" onclick="copyScript()">📋 Salin Naskah</button>
-            <button type="button" class="btn-secondary btn-sm" onclick="window.open('https://aistudio.google.com/generate-speech', '_blank')">🌐 Buka Google AI Studio Speech</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="copyScript()">📋 Salin Semua Naskah</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="window.open('https://aistudio.google.com/generate-speech', '_blank')">🌐 AI Studio Speech</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="window.open('https://ttsmaker.com', '_blank')">🌐 TTSMaker</button>
             <label class="btn-secondary btn-sm" style="margin:0; cursor:pointer;">
               📁 Upload Audio Gabungan (.mp3/.wav)
               <input type="file" id="audioUpload" accept="audio/*" style="display:none;" onchange="handleAudioUpload(event)" />
@@ -458,7 +444,7 @@
           <div style="border-top:1px solid #253454; padding-top:10px; margin-top:6px;">
             <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#f8fafc; font-size:0.84rem; margin-bottom:6px;">
               <input type="checkbox" id="chkUseBrowserVoice" checked style="width:auto; margin:0;" onchange="toggleBrowserVoiceUI()" />
-              <span>Gunakan Suara Langsung Browser (Jika Belum Upload Audio)</span>
+              <span>Gunakan Suara Langsung Browser (Cek Tempo Pratinjau)</span>
             </label>
             <div id="browserVoiceControls" style="display:flex; gap:8px; margin-top:5px; flex-wrap:wrap;">
               <select id="voiceSelect" style="margin:0; flex:1; min-width:180px;"></select>
@@ -472,12 +458,12 @@
           </div>
         </div>
 
-        <button class="btn-primary" onclick="goStep(3)">Lanjut ke Langkah 3: Buat Gambar & Audio Scene ➡️</button>
+        <button class="btn-primary" onclick="goStep(3)">Lanjut ke Langkah 3: Atur Detik, Gambar & Audio Per Scene ➡️</button>
       </div>
 
       <!-- LANGKAH 3 -->
       <div class="tab-content" id="step-3">
-        <h2>3 • Editor Scene, Gambar Penuh & Audio Per Scene</h2>
+        <h2>3 • Editor Scene, Detik Tempo & Audio Moderator Per Scene</h2>
 
         <button class="btn-primary" id="btnGenImages" onclick="generateAllSceneImages()" style="margin-bottom:10px;">
           ⚡ Generate Semua Gambar Otomatis (Pollinations Token + Gemini)
@@ -504,12 +490,12 @@
           </div>
         </div>
 
-        <button class="btn-primary" style="margin-top:12px;" onclick="goStep(4)">Lanjut ke Langkah 4: Render & Efek ➡️</button>
+        <button class="btn-primary" style="margin-top:12px;" onclick="goStep(4)">Lanjut ke Langkah 4: Musik Sosmed, Efek & Render MP4 ➡️</button>
       </div>
 
       <!-- LANGKAH 4 -->
       <div class="tab-content" id="step-4">
-        <h2>4 • Auto-Motion, SFX AI, Subtitle, Watermark & Render</h2>
+        <h2>4 • Auto-Motion, Musik Gaya Sosmed, SFX, Subtitle & Render</h2>
 
         <h3>✨ Auto-Motion & Efek Otomatis Video</h3>
         <div class="checkbox-group">
@@ -519,7 +505,7 @@
           <label class="chk-item"><input type="checkbox" id="chkFollowCta" checked /> Ajakan FOLLOW di 3 Detik Terakhir</label>
         </div>
 
-        <h3>🔊 Auto-SFX AI & Musik Latar Bebas Hak Cipta</h3>
+        <h3>🎵 Musik Gaya TikTok / YouTube Music / YouTube & Auto-SFX AI</h3>
         <div class="sub-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
             <label style="margin:0; display:flex; align-items:center; gap:7px; cursor:pointer; color:#38bdf8;">
@@ -541,24 +527,29 @@
 
           <div class="grid-3">
             <div>
-              <label>Preset Musik AI (Bebas Copyright)</label>
-              <select id="aiBgmPreset" onchange="window.aiDetectedMood = this.value">
+              <label>Preset Musik (TikTok / YT Music / YT)</label>
+              <select id="aiBgmPreset" onchange="handleMusicPresetChange()">
                 <option value="auto" selected>🤖 Otomatis Sesuai Naskah</option>
+                <option value="sneaky_satire">🎭 TikTok / Shorts Satir Jenaka</option>
+                <option value="tiktok_upbeat">🔥 TikTok Trend Upbeat & Enerjik</option>
+                <option value="yt_lofi">🎧 YouTube Music Lo-Fi & Santai</option>
+                <option value="yt_doc">🎬 YouTube Dokumenter & Sinematik</option>
                 <option value="mystery">🕵️ Misteri & Ketegangan</option>
-                <option value="comedy">😂 Komedi & Ceria Jenaka</option>
-                <option value="epic">🏛️ Epik & Dokumenter</option>
-                <option value="chill">🌿 Santai & Lofi Hangat</option>
               </select>
             </div>
             <div>
-              <label>Upload BGM Bebas Copyright (.mp3/.wav)</label>
-              <input type="file" id="bgmUpload" accept="audio/*" style="padding:6px; margin-bottom:6px;" />
+              <label>Upload Musik (.mp3/.wav)</label>
+              <input type="file" id="bgmUpload" accept="audio/*" style="padding:6px; margin-bottom:6px;" onchange="handleBgmUpload(event)" />
             </div>
             <div>
               <label>Volume Musik (<span id="bgmVolVal">22</span>%)</label>
               <input type="range" id="bgmVol" min="5" max="80" value="22" oninput="document.getElementById('bgmVolVal').textContent=this.value" />
-              <label style="font-size:0.75rem;"><input type="checkbox" id="chkAutoDuck" checked /> Auto-ducking saat narator bicara</label>
+              <label style="font-size:0.75rem;"><input type="checkbox" id="chkAutoDuck" checked /> Auto-ducking saat moderator bicara</label>
             </div>
+          </div>
+
+          <div id="musicRefHint" style="font-size:0.75rem; color:#94a3b8; background:#0b1120; border:1px solid #1e293b; border-radius:8px; padding:8px; margin-bottom:8px;">
+            💡 Tips Musik: Pilih preset nuansa di kiri atau unggah file musik (`.mp3`/`.wav`) dari koleksi lagu bebas hak cipta / YouTube Audio Library agar tercampur otomatis ke dalam berkas `.mp4`.
           </div>
 
           <div style="border-top:1px solid #253454; padding-top:8px; margin-top:4px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
@@ -646,8 +637,7 @@
             <div>
               <label style="margin-bottom:4px;">Format Ekspor Video</label>
               <select id="exportFormat" style="margin:0;">
-                <option value="mp4" selected>MP4 (.mp4 — Siap Galeri HP & CapCut)</option>
-                <option value="webm">WebM (.webm — Cadangan Ringan)</option>
+                <option value="mp4" selected>MP4 (.mp4 — Laptop & HP)</option>
               </select>
             </div>
             <div style="font-size:0.78rem; color:#94a3b8; line-height:1.4;">
@@ -664,7 +654,6 @@
 
     </div>
 
-    <!-- Kolom Kanan: Layar Pratinjau Studio -->
     <div class="panel preview-sticky">
       <div class="status-bar" id="statusBox">Selamat datang di Pratama Content Studio Ultimate. Klik Mulai untuk memutar pratinjau.</div>
       <div class="preview-top-meta">
@@ -689,7 +678,6 @@
     </div>
   </div>
 
-  <!-- Modal Riwayat Multi-Proyek -->
   <div class="history-modal-backdrop" id="historyModal">
     <div class="history-modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -716,13 +704,29 @@
 
   const VISUAL_STYLES = [
     { id: 'pixar', name: '3D Kartun Pixar-like', desc: 'Animasi 3D ekspresif, pencahayaan sinematik, warna cerah', prompt: '3D Disney Pixar animation style, expressive characters, vibrant colors, cinematic lighting' },
+    { id: 'cel_anime', name: '2D Cel-Shaded Anime', desc: 'Bayangan blok tegas ala anime modern dengan warna kontras', prompt: '2D cel-shaded anime art style, crisp ink outlines, sharp cel shadows, expressive eyes, dynamic composition' },
+    { id: 'claymation', name: 'Claymation / Plastisin', desc: 'Tekstur tanah liat/plastisin stop-motion yang unik & taktil', prompt: 'Stop-motion claymation plastiline sculpture art style, visible fingerprint and clay texture, soft miniature studio lighting, charming characters' },
     { id: 'voxel', name: '3D Plastik / Blok Voxel', desc: 'Gaya karakter mainan balok 3D miniatur yang viral di Shorts', prompt: '3D stylized voxel block toy character animation style, miniature diorama world, studio lighting' },
+    { id: 'stickman', name: 'Stickman / Orang Lidi', desc: 'Karakter orang lidi ekspresif dengan aksi cepat & jelas', prompt: 'Expressive stickman figure animation art style, bold black ink lines, simple clean background, dynamic comedic poses, high contrast' },
+    { id: 'minecraft', name: 'Gaya Minecraft', desc: 'Dunia kotak-kotak bertekstur piksel khas game blok', prompt: 'Minecraft blocky pixel textured 3D world and characters, cubic environment, bright daylight lighting, game parody style' },
+    { id: 'roblox', name: 'Gaya Roblox', desc: 'Avatar karakter 3D bergaya game Roblox yang ekspresif', prompt: 'Roblox 3D blocky avatar character style, bright colorful game environment, expressive face, fun action scene' },
     { id: 'doc', name: 'Dokumenter Sinematik', desc: 'Realistis dramatis seperti film dokumenter sejarah/alam', prompt: 'Cinematic realistic documentary photography, dramatic lighting, ultra detailed, 8k' },
     { id: 'anime', name: 'Ilustrasi Anime Modern', desc: 'Gaya visual anime detail dengan langit & cahaya estetik', prompt: 'Anime illustration style, Makoto Shinkai aesthetic, detailed background, dramatic light' },
     { id: 'islami', name: 'Sejarah & Nuansa Islami', desc: 'Ilustrasi epik peradaban klasik, gurun keemasan & arsitektur', prompt: 'Epic Islamic golden age historical illustration, warm golden hour sunlight, majestic architecture, painterly' },
     { id: 'horor', name: 'Horor & Misteri Gelap', desc: 'Suasana kabut malam, bayangan dramatis, nuansa mencekam', prompt: 'Dark eerie horror mystery style, foggy night, moody cold lighting, dramatic shadows' },
     { id: 'komik', name: 'Komik / Webtoon Digital', desc: 'Garis tegas modern dengan pewarnaan dramatis', prompt: 'Modern webtoon digital comic art style, clean lineart, dramatic shading' },
-    { id: 'lukisan', name: 'Lukisan Minyak Klasik', desc: 'Gaya lukisan museum untuk mitologi dan kisah kuno', prompt: 'Classical museum oil painting style, rich brushstrokes, dramatic chiaroscuro lighting' }
+    { id: 'lukisan', name: 'Lukisan Minyak Klasik', desc: 'Gaya lukisan museum untuk mitologi dan kisah kuno', prompt: 'Classical museum oil painting style, rich brushstrokes, dramatic chiaroscuro lighting' },
+    { id: 'pixel_retro', name: 'Retro Pixel Art 16-Bit', desc: 'Tampilan piksel klasik ala game retro yang penuh nostalgia', prompt: '16-bit retro pixel art game style, crisp pixel sprites, nostalgic arcade color palette, detailed pixel scenery' },
+    { id: 'chibi', name: 'Chibi / Kartun Kepala Besar', desc: 'Karakter lucu berkepala besar dengan ekspresi jenaka', prompt: 'Cute chibi cartoon character style, big head small body proportions, expressive face, bright cheerful colors, clean lighting' },
+    { id: 'papercraft', name: 'Papercraft / Diorama Kertas', desc: 'Lapisan potongan kertas & lipatan 3D yang unik', prompt: 'Layered papercraft diorama art style, cut paper textures, depth shadows, handcrafted miniature scene, studio light' },
+    { id: 'noir_bw', name: 'Noir / Komik Hitam Putih', desc: 'Kontras hitam-putih tajam untuk nuansa misteri & detektif', prompt: 'Black and white noir comic art style, high contrast ink shadows, dramatic rim light, mystery detective atmosphere' },
+    { id: 'watercolor', name: 'Cat Air / Watercolor', desc: 'Sapuan cat air lembut dengan nuansa artistik & tenang', prompt: 'Soft watercolor painting style, gentle paint washes, textured paper grain, dreamy artistic lighting' },
+    { id: 'cyberpunk', name: 'Cyberpunk / Neon Futuristik', desc: 'Kota malam futuristik dengan cahaya neon biru & ungu', prompt: 'Cyberpunk sci-fi futuristic city style, glowing neon blue and magenta lights, rain reflections, cinematic night atmosphere' },
+    { id: 'nusantara', name: 'Wayang & Ilustrasi Nusantara', desc: 'Ornamen klasik Nusantara & siluet dramatis yang khas', prompt: 'Modern Indonesian Nusantara traditional illustration style, intricate batik and wayang motifs, warm golden dramatic lighting' },
+    { id: 'lowpoly', name: 'Low-Poly 3D Geometris', desc: 'Bentuk 3D bersudut minimalis & bersih untuk edukasi/simulasi', prompt: 'Stylized low-poly 3D geometric art style, clean faceted shapes, soft global illumination, modern minimalist aesthetic' },
+    { id: 'flat_vector', name: 'Flat Vector Edukasi', desc: 'Ilustrasi datar warna cerah ala video infografis modern', prompt: 'Clean flat vector motion graphic illustration style, bold geometric shapes, vibrant color palette, minimalist educational art' },
+    { id: 'unreal_cgi', name: '3D Unreal Engine / CGI Realistis', desc: 'Render 3D ultra-detail sinematik untuk simulasi What If', prompt: 'Hyper-realistic 3D Unreal Engine 5 CGI render, photorealistic textures, dramatic volumetric lighting, blockbuster movie quality' },
+    { id: 'street_art', name: 'Graffiti / Street Art', desc: 'Gaya mural jalanan penuh warna ekspresif & energik', prompt: 'Vibrant urban graffiti street art illustration style, bold spray paint textures, dynamic perspective, energetic colors' }
   ];
 
   const SFX_LABELS = {
@@ -734,6 +738,15 @@
     shutter: '📷 Shutter',
     glitch: '⚡ Glitch',
     tension: '🎻 Tension'
+  };
+
+  const MUSIC_PRESET_HINTS = {
+    auto: 'Otomatis menyesuaikan suasana naskah (satir/jenaka, tren TikTok, lo-fi YouTube Music, dokumenter, atau misteri).',
+    sneaky_satire: 'Gaya Satir / Jenaka: cocok untuk komedi rapat, sindiran ringan, atau cerita tokoh jenaka.',
+    tiktok_upbeat: 'Gaya TikTok Trend: ketukan ceria & berenergi untuk fakta cepat atau cerita unik.',
+    yt_lofi: 'Gaya YouTube Music Lo-Fi: akord hangat & tenang untuk cerita malam, refleksi, atau santai.',
+    yt_doc: 'Gaya YouTube Dokumenter: harmoni luas & berwibawa untuk sejarah, sains, atau kisah epik.',
+    mystery: 'Gaya Misteri: nada tegang & atmosferik untuk kisah misteri atau horor.'
   };
 
   const HISTORY_STORAGE_KEY = 'pratama_project_history_v1';
@@ -759,12 +772,84 @@
   let characters = [];
   let latestRenderedBlob = null;
   let latestRenderedFilename = '';
-  window.aiDetectedMood = 'chill';
+  let activeProjectId = null;
+  let ffmpegInstance = null;
+  window.aiDetectedMood = 'yt_lofi';
 
   const canvas = document.getElementById('videoCanvas');
   const ctx = canvas.getContext('2d');
   const apiKeyInput = document.getElementById('apiKey');
   const polliKeyInput = document.getElementById('polliKey');
+
+  function handleMusicPresetChange() {
+    const presetVal = document.getElementById('aiBgmPreset')?.value || 'auto';
+    if (presetVal !== 'auto') {
+      window.aiDetectedMood = presetVal;
+    }
+    const hintEl = document.getElementById('musicRefHint');
+    if (hintEl) {
+      hintEl.textContent = `💡 ${MUSIC_PRESET_HINTS[presetVal] || MUSIC_PRESET_HINTS.auto}`;
+    }
+  }
+
+  function handleBgmUpload(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const hintEl = document.getElementById('musicRefHint');
+    if (hintEl) {
+      hintEl.textContent = `🎵 Musik terpasang: ${file.name} (akan diputar & direkam ke MP4 dengan auto-ducking).`;
+    }
+    setStatus(`🎵 File musik "${file.name}" siap dipadukan dengan suara moderator per scene.`);
+  }
+
+  function startNewVideoProject(autoSaveCurrent = false) {
+    resetPreviewStudio();
+
+    const hasActiveWork = Boolean(
+      document.getElementById('topic').value.trim() ||
+      document.getElementById('fullScriptBox').value.trim() ||
+      scenes.length > 0
+    );
+
+    let wasAlreadySaved = false;
+    if (autoSaveCurrent && hasActiveWork) {
+      wasAlreadySaved = saveProjectLocal({ silent: true });
+    }
+
+    activeProjectId = null;
+
+    scenes.forEach(sc => {
+      if (sc.audioUrl && sc.audioUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(sc.audioUrl);
+      }
+    });
+    scenes = [];
+    document.getElementById('topic').value = '';
+    document.getElementById('fullScriptBox').value = '';
+    const partHookEl = document.getElementById('partHookText');
+    const titleHookEl = document.getElementById('titleHookText');
+    partHookEl.value = '';
+    partHookEl.dataset.manual = '';
+    titleHookEl.value = '';
+    titleHookEl.dataset.manual = '';
+    clearUploadedAudio();
+    characters = [];
+    addCharacterSlot();
+    renderSceneGrid();
+    updateEstimatedDurationBadge();
+    drawIdleScreen();
+    goStep(1);
+
+    if (autoSaveCurrent && hasActiveWork) {
+      setStatus(
+        wasAlreadySaved
+          ? '💾 Proyek lama sudah diperbarui tanpa duplikat. Proyek baru siap dimulai dari awal!'
+          : '💾 Proyek lama tersimpan ke Riwayat. Proyek baru siap dimulai dari awal!'
+      );
+    } else {
+      setStatus('➕ Proyek baru siap dimulai dari awal! Isi judul atau pilih ide di Langkah 1.');
+    }
+  }
 
   function openVideoDb() {
     return new Promise((resolve, reject) => {
@@ -858,7 +943,50 @@
 
   loadLatestRenderedVideoFromDb();
 
-  function getBestRecorderConfig(preferredFmt = 'mp4') {
+  async function convertBlobToMp4(inputBlob) {
+    try {
+      const ffmpegMod = window.FFmpegWASM || window.FFmpeg;
+      const utilMod = window.FFmpegUtil;
+      if (!ffmpegMod || !utilMod) {
+        throw new Error('Modul FFmpeg belum termuat');
+      }
+
+      if (!ffmpegInstance) {
+        const { FFmpeg } = ffmpegMod;
+        ffmpegInstance = new FFmpeg();
+        await ffmpegInstance.load();
+      }
+
+      const { fetchFile } = utilMod;
+      const inputName = 'input_rec.webm';
+      const outputName = 'output_final.mp4';
+
+      await ffmpegInstance.writeFile(inputName, await fetchFile(inputBlob));
+      await ffmpegInstance.exec([
+        '-i', inputName,
+        '-c:v', 'libx264',
+        '-preset', 'ultrafast',
+        '-pix_fmt', 'yuv420p',
+        '-c:a', 'aac',
+        '-b:a', '128k',
+        '-movflags', '+faststart',
+        outputName
+      ]);
+
+      const mp4Data = await ffmpegInstance.readFile(outputName);
+      try {
+        await ffmpegInstance.deleteFile(inputName);
+        await ffmpegInstance.deleteFile(outputName);
+      } catch (cleanupErr) {}
+
+      return new Blob([mp4Data.buffer], { type: 'video/mp4' });
+    } catch (err) {
+      console.warn('Konversi FFmpeg gagal, mengembalikan blob asli:', err);
+      return inputBlob;
+    }
+  }
+
+  function getBestRecorderConfig() {
     const mp4Candidates = [
       'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
       'video/mp4;codecs=avc1,mp4a.40.2',
@@ -871,14 +999,12 @@
       'video/webm'
     ];
 
-    if (preferredFmt === 'mp4' && typeof MediaRecorder !== 'undefined') {
+    if (typeof MediaRecorder !== 'undefined') {
       for (const mime of mp4Candidates) {
         if (MediaRecorder.isTypeSupported(mime)) {
           return { mimeType: mime, ext: 'mp4', isNativeMp4: true };
         }
       }
-    }
-    if (typeof MediaRecorder !== 'undefined') {
       for (const mime of webmCandidates) {
         if (MediaRecorder.isTypeSupported(mime)) {
           return { mimeType: mime, ext: 'webm', isNativeMp4: false };
@@ -889,29 +1015,20 @@
   }
 
   function updateExportFormatUI() {
-    const fmtEl = document.getElementById('exportFormat');
     const badgeEl = document.getElementById('mp4SupportBadge');
     const recBtn = document.getElementById('btnRecord');
-    if (!fmtEl || !badgeEl || !recBtn) return;
+    if (!badgeEl || !recBtn) return;
 
-    const cfg = getBestRecorderConfig(fmtEl.value);
-    if (fmtEl.value === 'mp4') {
-      if (cfg.isNativeMp4) {
-        badgeEl.innerHTML = '✅ <b>MP4 Langsung Aktif</b> (H.264/AAC siap dibuka langsung di HP).';
-        badgeEl.style.color = '#4ade80';
-        recBtn.textContent = '⏺️ Render & Download Video (.mp4)';
-      } else {
-        badgeEl.innerHTML = '⚠️ Browser ini belum mendukung rekaman MP4 langsung, otomatis dialihkan ke <b>.webm</b>.';
-        badgeEl.style.color = '#fbbf24';
-        recBtn.textContent = '⏺️ Render & Download Video (.webm)';
-      }
+    const cfg = getBestRecorderConfig();
+    recBtn.textContent = '⏺️ Render & Download Video (.mp4)';
+    if (cfg.isNativeMp4) {
+      badgeEl.innerHTML = '✅ <b>MP4 Langsung Aktif</b> (H.264/AAC siap dibuka di laptop & HP).';
+      badgeEl.style.color = '#4ade80';
     } else {
-      badgeEl.innerHTML = 'ℹ️ Mode <b>WebM</b> dipilih (ukuran ringan untuk browser).';
-      badgeEl.style.color = '#94a3b8';
-      recBtn.textContent = '⏺️ Render & Download Video (.webm)';
+      badgeEl.innerHTML = '🔄 <b>Auto-Konversi ke .mp4</b> (direkam lalu dikonversi ke MP4 + audio di browser).';
+      badgeEl.style.color = '#38bdf8';
     }
   }
-  document.getElementById('exportFormat').addEventListener('change', updateExportFormatUI);
   updateExportFormatUI();
 
   if (localStorage.getItem('gemini_api_key')) {
@@ -998,14 +1115,53 @@
     document.getElementById('videoTimerBadge').textContent = `${formatTimeSec(currSec)} / ${formatTimeSec(totSec)}`;
   }
 
+  function getSceneTimingSummary() {
+    let cursorSec = 0;
+    return scenes.map((sc, idx) => {
+      const startSec = cursorSec;
+      const customDurSec = parseFloat(sc.targetSec || '0');
+      const durSec = (sc.audioDurationSec && sc.audioDurationSec > 0)
+        ? sc.audioDurationSec
+        : (customDurSec >= 2 ? customDurSec : estimateSceneDurationMs(sc) / 1000);
+      cursorSec += durSec;
+      const endSec = cursorSec;
+      const sourceLabel = sc.audioDurationSec
+        ? 'Audio Moderator'
+        : (customDurSec >= 2 ? 'Manual' : 'Estimasi');
+      return {
+        index: idx,
+        startSec,
+        endSec,
+        durSec,
+        sourceLabel
+      };
+    });
+  }
+
+  function updateSceneTargetDuration(idx, val) {
+    if (!scenes[idx]) return;
+    const num = parseFloat(val);
+    scenes[idx].targetSec = (!isNaN(num) && num >= 2) ? num : 0;
+    updateEstimatedDurationBadge();
+    renderSceneGrid();
+  }
+
   function estimateSceneDurationMs(scene) {
-    return Math.max(3200, (scene.narration || '').length * 75);
+    const customSec = parseFloat(scene?.targetSec || '0');
+    if (scene?.audioDurationSec && scene.audioDurationSec > 0) {
+      return Math.round(scene.audioDurationSec * 1000);
+    }
+    if (customSec >= 2) {
+      return Math.round(customSec * 1000);
+    }
+    return Math.max(3200, (scene?.narration || '').length * 75);
   }
 
   function updateEstimatedDurationBadge() {
     if (isPlaying) return;
     if (scenes.length > 0) {
-      const estTotalSec = scenes.reduce((sum, sc) => sum + estimateSceneDurationMs(sc), 0) / 1000;
+      const timing = getSceneTimingSummary();
+      const estTotalSec = timing.length > 0 ? timing[timing.length - 1].endSec : 0;
       totalDurationSec = estTotalSec;
       updateTimerDisplay(currentElapsedSec, totalDurationSec);
       return;
@@ -1023,8 +1179,10 @@
     document.getElementById(`step-${stepNum}`).classList.add('active');
     document.getElementById(`nav-${stepNum}`).classList.add('active');
     if (stepNum === 2) syncHookPreview();
+    if (stepNum === 3) renderSceneGrid();
     if (stepNum === 4) {
       updateExportFormatUI();
+      handleMusicPresetChange();
       previewSampleStyle();
     }
   }
@@ -1403,7 +1561,7 @@
 
   function testVoice() {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance('Halo, ini adalah tes suara narator dari Pratama Content Studio.');
+    const u = new SpeechSynthesisUtterance('Halo, ini adalah tes suara moderator dari Pratama Content Studio.');
     const chosen = speechSynthesis.getVoices().find(v => v.name === document.getElementById('voiceSelect').value);
     if (chosen) {
       u.voice = chosen;
@@ -1420,7 +1578,14 @@
     const txt = document.getElementById('fullScriptBox').value;
     if (!txt) return alert('Naskah masih kosong!');
     navigator.clipboard.writeText(txt);
-    setStatus('📋 Naskah disalin! Silakan tempel ke web TTS pilihanmu.');
+    setStatus('📋 Semua naskah disalin! Silakan tempel ke web TTS pilihanmu.');
+  }
+
+  function copySingleSceneNarration(idx) {
+    const sc = scenes[idx];
+    if (!sc || !sc.narration) return alert(`Narasi Scene #${idx + 1} masih kosong!`);
+    navigator.clipboard.writeText(sc.narration);
+    setStatus(`📋 Narasi Scene #${idx + 1} disalin! Tinggal tempel ke web TTS untuk suara moderator.`);
   }
 
   function handleAudioUpload(e) {
@@ -1436,7 +1601,7 @@
         updateTimerDisplay(0, totalDurationSec);
       }
     };
-    setStatus('✅ Audio gabungan siap disinkronkan saat pratinjau maupun render!');
+    setStatus('✅ Audio gabungan siap disinkronkan saat pratinjau maupun render MP4!');
   }
 
   function clearUploadedAudio() {
@@ -1482,9 +1647,9 @@
     if (presetEl.value === 'auto') {
       const joined = scenes.map(s => s.narration).join(' ').toLowerCase();
       if (/misteri|hantu|horor|gelap|rahasia|terlarang/.test(joined)) window.aiDetectedMood = 'mystery';
-      else if (/lucu|kocak|unik|komedi|ngakak|drama|dewan/.test(joined)) window.aiDetectedMood = 'comedy';
-      else if (/sejarah|kerajaan|peradaban|islam|kisah/.test(joined)) window.aiDetectedMood = 'epic';
-      else window.aiDetectedMood = 'chill';
+      else if (/lucu|kocak|unik|komedi|ngakak|drama|dewan/.test(joined)) window.aiDetectedMood = 'sneaky_satire';
+      else if (/sejarah|kerajaan|peradaban|islam|kisah/.test(joined)) window.aiDetectedMood = 'yt_doc';
+      else window.aiDetectedMood = 'yt_lofi';
     }
 
     renderSceneGrid();
@@ -1525,13 +1690,13 @@ Bagi menjadi tepat ${count} scene. ${charRule}
 
 Aturan JSON output:
 Kembalikan objek JSON dengan 4 properti:
-1. "bgmMood": pilih salah satu suasana musik paling cocok ("mystery", "epic", "comedy", atau "chill").
+1. "bgmMood": pilih salah satu suasana musik paling cocok ("sneaky_satire", "tiktok_upbeat", "yt_lofi", "yt_doc", atau "mystery").
 2. "partHook": ${usePart ? `teks hook Part estetik singkat (maks 3-4 kata huruf kapital, contoh: "PART ${String(partNum).padStart(2, '0')} • SERU")` : 'string kosong ""'}.
 3. "titleHook": judul hook singkat WAJIB maksimal 3-4 kata huruf kapital yang tajam, natural, dan bikin penasaran (tanpa tanda kutip, tanpa titik dua panjang, contoh: "RAHASIA MEJA RAPAT" atau "DARI SUMUR KE ISTANA").
 4. "scenes": array berisi tepat ${count} objek, masing-masing memiliki:
-   - "narration": kalimat narasi Bahasa Indonesia yang natural dan menarik (maks 2 kalimat per scene, tanpa emoji/simbol).
-   - "imagePrompt": deskripsi visual adegan/karakter detail dalam Bahasa Inggris dengan gaya "${selectedStylePrompt}", tanpa tulisan/teks di dalam gambar.
-   - "sfxType": pilih efek suara paling pas ("whoosh", "boom", "pop", "riser", "ding", "shutter", "glitch", atau "tension").
+  - "narration": kalimat narasi Bahasa Indonesia yang natural dan menarik (maks 2 kalimat per scene, tanpa emoji/simbol).
+  - "imagePrompt": deskripsi visual adegan/karakter detail dalam Bahasa Inggris dengan gaya "${selectedStylePrompt}", tanpa tulisan/teks di dalam gambar.
+  - "sfxType": pilih efek suara paling pas ("whoosh", "boom", "pop", "riser", "ding", "shutter", "glitch", atau "tension").
 
 Balas HANYA JSON valid tanpa markdown.`;
 
@@ -1549,7 +1714,7 @@ Balas HANYA JSON valid tanpa markdown.`;
 
       const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
       const sceneList = Array.isArray(parsed) ? parsed : (parsed.scenes || []);
-      window.aiDetectedMood = parsed.bgmMood || 'chill';
+      window.aiDetectedMood = parsed.bgmMood || 'yt_lofi';
 
       const partHookEl = document.getElementById('partHookText');
       const titleHookEl = document.getElementById('titleHookText');
@@ -1571,6 +1736,8 @@ Balas HANYA JSON valid tanpa markdown.`;
         imageObj: null,
         audioUrl: null,
         audioName: '',
+        audioDurationSec: 0,
+        targetSec: 0,
         _audioSourceNode: null
       }));
 
@@ -1592,8 +1759,11 @@ Balas HANYA JSON valid tanpa markdown.`;
   function renderSceneGrid() {
     const grid = document.getElementById('sceneGrid');
     grid.innerHTML = '';
+    const timings = getSceneTimingSummary();
+
     scenes.forEach((sc, idx) => {
       sc.isTextCard = false;
+      const t = timings[idx] || { startSec: 0, endSec: 5, durSec: 5, sourceLabel: 'Estimasi' };
       const card = document.createElement('div');
       card.className = 'scene-card';
 
@@ -1607,22 +1777,30 @@ Balas HANYA JSON valid tanpa markdown.`;
 
       const audioBadge = sc.audioName
         ? `<div style="font-size:0.72rem; color:#4ade80; display:flex; justify-content:space-between; align-items:center; gap:6px;">
-             <span>🎙️ ${sc.audioName}</span>
+             <span>🎙️ ${sc.audioName} (${t.durSec.toFixed(1)}d • ${formatTimeSec(t.startSec)}–${formatTimeSec(t.endSec)})</span>
              <button type="button" class="btn-secondary btn-sm" style="padding:2px 6px; font-size:0.68rem; color:#f87171;" onclick="clearSceneAudio(${idx})">✖</button>
            </div>`
-        : `<div style="font-size:0.72rem; color:#94a3b8;">🎙️ Audio scene: belum diunggah</div>`;
+        : `<div style="font-size:0.72rem; color:#94a3b8; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+             <span>⏱️ ${t.durSec.toFixed(1)}d (${t.sourceLabel}) • ${formatTimeSec(t.startSec)}–${formatTimeSec(t.endSec)}</span>
+             <label style="margin:0; font-size:0.68rem; color:#cbd5e1; display:inline-flex; align-items:center; gap:4px;">
+               <span>Detik:</span>
+               <input type="number" min="2" max="120" step="0.5" value="${(sc.targetSec || t.durSec).toFixed(1)}"
+                 style="width:58px !important; margin:0 !important; padding:2px 5px !important; font-size:0.7rem !important;"
+                 onchange="updateSceneTargetDuration(${idx}, this.value)" />
+             </label>
+           </div>`;
 
       card.innerHTML = `
         <div class="scene-header">
-          <span>#${String(idx + 1).padStart(2, '0')}</span>
-          <span class="badge-type">Gambar Penuh</span>
+          <span>#${String(idx + 1).padStart(2, '0')} • ${t.durSec.toFixed(1)}d</span>
+          <button type="button" class="btn-secondary btn-sm" style="padding:2px 7px; font-size:0.68rem;" onclick="copySingleSceneNarration(${idx})">📋 Teks #${idx + 1}</button>
           <select class="sfx-select" onchange="scenes[${idx}].sfxType = this.value; playAiSfx(this.value);" title="Efek Suara Scene">
             ${sfxOptions}
           </select>
         </div>
         <div class="scene-preview-box">${visualHtml}</div>
         ${audioBadge}
-        <textarea onchange="scenes[${idx}].narration = this.value; updateEstimatedDurationBadge();">${sc.narration}</textarea>
+        <textarea onchange="scenes[${idx}].narration = this.value; updateEstimatedDurationBadge(); renderSceneGrid();">${sc.narration}</textarea>
         <div class="scene-actions">
           <button type="button" class="btn-secondary btn-sm" onclick="regenerateSingleScene(${idx})">🔄 Ulang Gambar</button>
           <label class="btn-secondary btn-sm" style="margin:0; text-align:center; cursor:pointer;">
@@ -1630,7 +1808,7 @@ Balas HANYA JSON valid tanpa markdown.`;
             <input type="file" accept="image/*" style="display:none;" onchange="uploadCustomSceneImg(event, ${idx})" />
           </label>
           <label class="btn-secondary btn-sm" style="margin:0; text-align:center; cursor:pointer; border-color:#38bdf8; color:#bae6fd;">
-            🎙️ Upload Audio #${idx + 1}
+            🎙️ Audio Moderator #${idx + 1}
             <input type="file" accept="audio/*" style="display:none;" onchange="uploadSceneAudio(event, ${idx})" />
           </label>
           <button type="button" class="btn-secondary btn-sm" onclick="testSceneAudio(${idx})">🔊 Tes Audio #${idx + 1}</button>
@@ -1659,12 +1837,24 @@ Balas HANYA JSON valid tanpa markdown.`;
     if (scenes[idx].audioUrl) {
       URL.revokeObjectURL(scenes[idx].audioUrl);
     }
-    scenes[idx].audioUrl = URL.createObjectURL(file);
+    const url = URL.createObjectURL(file);
+    scenes[idx].audioUrl = url;
     scenes[idx].audioName = file.name;
+    scenes[idx].audioDurationSec = 0;
     scenes[idx]._audioSourceNode = null;
+
+    const probe = new Audio(url);
+    probe.onloadedmetadata = () => {
+      if (isFinite(probe.duration) && probe.duration > 0) {
+        scenes[idx].audioDurationSec = Number(probe.duration.toFixed(2));
+      }
+      renderSceneGrid();
+      updateEstimatedDurationBadge();
+    };
+
     renderSceneGrid();
     updateEstimatedDurationBadge();
-    setStatus(`🎙️ Audio untuk Scene #${idx + 1} (${file.name}) terpasang!`);
+    setStatus(`🎙️ Audio moderator untuk Scene #${idx + 1} (${file.name}) terpasang!`);
   }
 
   function clearSceneAudio(idx) {
@@ -1674,6 +1864,7 @@ Balas HANYA JSON valid tanpa markdown.`;
     }
     scenes[idx].audioUrl = null;
     scenes[idx].audioName = '';
+    scenes[idx].audioDurationSec = 0;
     scenes[idx]._audioSourceNode = null;
     renderSceneGrid();
     updateEstimatedDurationBadge();
@@ -1694,7 +1885,7 @@ Balas HANYA JSON valid tanpa markdown.`;
     if (sc.audioUrl) {
       const aud = new Audio(sc.audioUrl);
       activeTestAudio = aud;
-      setStatus(`🔊 Memutar audio Scene #${idx + 1} (${sc.audioName || 'file audio'})...`);
+      setStatus(`🔊 Memutar audio moderator Scene #${idx + 1} (${sc.audioName || 'file audio'})...`);
       aud.onended = () => {
         if (activeTestAudio === aud) activeTestAudio = null;
         setStatus(`✅ Selesai memutar audio Scene #${idx + 1}.`);
@@ -1764,8 +1955,8 @@ Balas HANYA JSON valid tanpa markdown.`;
     } else {
       for (let i = 0; i < scenes.length; i++) {
         setStatus(`🎨 Menggambar Scene #${i + 1} dari ${scenes.length} (Jeda aman server gratis)...`);
-        const img = await fetchImageWithRetry(sc.imagePrompt, i + 1, ratio);
-        scenes[i].imageObj = img;
+        const img = await fetchImageWithRetry(scenes[i].imagePrompt, i + 1, ratio);
+        sc.imageObj = img;
         renderSceneGrid();
         if (i === 0) drawSceneFrame(scenes[0], 0.3, 0, false);
         if (i < scenes.length - 1) await new Promise(r => setTimeout(r, 6000));
@@ -2146,13 +2337,15 @@ Balas HANYA JSON valid tanpa markdown.`;
   let activeExtAudioEl = null;
   let activeBgmAudioEl = null;
 
-  function initStudioAudio() {
+  async function initStudioAudio() {
     if (!studioAudioCtx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       studioAudioCtx = new AudioCtx();
       studioAudioDest = studioAudioCtx.createMediaStreamDestination();
     }
-    if (studioAudioCtx.state === 'suspended') studioAudioCtx.resume();
+    if (studioAudioCtx.state === 'suspended') {
+      await studioAudioCtx.resume();
+    }
   }
 
   function playAiSfx(type = 'whoosh', customVol = 1) {
@@ -2165,6 +2358,7 @@ Balas HANYA JSON valid tanpa markdown.`;
       sfxAudio.play().catch(() => {});
     }
 
+    if (!studioAudioCtx || !studioAudioDest) return;
     const now = studioAudioCtx.currentTime;
     const gain = studioAudioCtx.createGain();
     gain.connect(studioAudioCtx.destination);
@@ -2283,31 +2477,37 @@ Balas HANYA JSON valid tanpa markdown.`;
     }
   }
 
-  function startAiAmbientBgm(mood = 'chill', vol = 0.2) {
+  function startAiAmbientBgm(mood = 'yt_lofi', vol = 0.2) {
     initStudioAudio();
-    const chords = {
-      mystery: [110, 130.81, 164.81],
-      epic: [98, 146.83, 196],
-      comedy: [261.63, 329.63, 392],
-      chill: [174.61, 220, 261.63]
+    const presets = {
+      sneaky_satire: { notes: [293.66, 349.23, 392.00, 440.00], type: 'triangle', tempoMs: 280 },
+      tiktok_upbeat: { notes: [261.63, 329.63, 392.00, 523.25], type: 'sine', tempoMs: 220 },
+      yt_lofi: { notes: [174.61, 220.00, 261.63, 329.63], type: 'sine', tempoMs: 520 },
+      yt_doc: { notes: [146.83, 220.00, 293.66, 369.99], type: 'sine', tempoMs: 460 },
+      mystery: { notes: [110.00, 130.81, 164.81, 123.47], type: 'triangle', tempoMs: 480 }
     };
-    const freqs = chords[mood] || chords.chill;
+    const cfg = presets[mood] || presets.yt_lofi;
     const masterGain = studioAudioCtx.createGain();
-    masterGain.gain.setValueAtTime(vol * 0.35, studioAudioCtx.currentTime);
+    masterGain.gain.setValueAtTime(Math.max(0.01, vol * 0.28), studioAudioCtx.currentTime);
     masterGain.connect(studioAudioCtx.destination);
     masterGain.connect(studioAudioDest);
 
-    const oscs = freqs.map(f => {
-      const osc = studioAudioCtx.createOscillator();
-      osc.type = mood === 'mystery' ? 'triangle' : 'sine';
-      osc.frequency.setValueAtTime(f, studioAudioCtx.currentTime);
-      osc.connect(masterGain);
-      osc.start();
-      return osc;
-    });
+    const osc = studioAudioCtx.createOscillator();
+    osc.type = cfg.type;
+    osc.frequency.setValueAtTime(cfg.notes[0], studioAudioCtx.currentTime);
+    osc.connect(masterGain);
+    osc.start();
+
+    let stepIdx = 0;
+    const intervalId = setInterval(() => {
+      if (!studioAudioCtx || isPaused) return;
+      stepIdx = (stepIdx + 1) % cfg.notes.length;
+      osc.frequency.setTargetAtTime(cfg.notes[stepIdx], studioAudioCtx.currentTime, 0.05);
+    }, cfg.tempoMs);
 
     return () => {
-      oscs.forEach(o => { try { o.stop(); } catch (e) {} });
+      clearInterval(intervalId);
+      try { osc.stop(); } catch (e) {}
     };
   }
 
@@ -2449,7 +2649,7 @@ Balas HANYA JSON valid tanpa markdown.`;
     let extAudioEl = null;
     let bgmAudioEl = null;
 
-    initStudioAudio();
+    await initStudioAudio();
 
     if (uploadedAudioUrl) {
       extAudioEl = new Audio(uploadedAudioUrl);
@@ -2477,17 +2677,22 @@ Balas HANYA JSON valid tanpa markdown.`;
       bgmAudioEl.volume = autoDuck ? baseBgmVol * 0.45 : baseBgmVol;
       bgmAudioEl.loop = true;
       activeBgmAudioEl = bgmAudioEl;
+      if (!bgmAudioEl._srcNode) {
+        bgmAudioEl._srcNode = studioAudioCtx.createMediaElementSource(bgmAudioEl);
+        bgmAudioEl._srcNode.connect(studioAudioCtx.destination);
+        bgmAudioEl._srcNode.connect(studioAudioDest);
+      }
     }
+
+    const recCfg = getBestRecorderConfig();
+    const outExt = recCfg.ext;
+    const outMime = recCfg.mimeType || 'video/webm';
 
     if (shouldRecord) {
       resumeSceneIndex = 0;
       resumeSceneProgress = 0;
-      const preferredFmt = document.getElementById('exportFormat')?.value || 'mp4';
-      const recCfg = getBestRecorderConfig(preferredFmt);
-      const outExt = recCfg.ext;
-      const outMime = recCfg.mimeType || 'video/webm';
 
-      setStatus(`⏺️ Sedang merender video (.${outExt}) & menyinkronkan audio... Jangan tutup tab ini.`);
+      setStatus('⏺️ Sedang merender video (.mp4) & menyinkronkan audio... Jangan tutup tab ini.');
       const canvasStream = canvas.captureStream(24);
       const combinedStream = new MediaStream([
         ...canvasStream.getVideoTracks(),
@@ -2501,13 +2706,19 @@ Balas HANYA JSON valid tanpa markdown.`;
 
       recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = async () => {
-        const blob = new Blob(chunks, { type: outMime });
-        const filename = `pratama-studio-${Date.now()}.${outExt}`;
-        await saveRenderedVideoToDb(blob, filename);
+        const rawBlob = new Blob(chunks, { type: outMime });
+        let finalBlob = rawBlob;
+        if (outExt !== 'mp4') {
+          setStatus('🔄 Mengonversi hasil rekaman ke format .mp4 agar kompatibel di laptop & HP...');
+          finalBlob = await convertBlobToMp4(rawBlob);
+        }
+        const filename = `pratama-studio-${Date.now()}.mp4`;
+        await saveRenderedVideoToDb(finalBlob, filename);
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
+        a.href = URL.createObjectURL(finalBlob);
         a.download = filename;
         a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
         setStatus(`✅ Render selesai! File video (${filename}) tersimpan di browser & terunduh ke Downloads.`);
       };
       recorder.start(250);
@@ -2520,7 +2731,7 @@ Balas HANYA JSON valid tanpa markdown.`;
       bgmAudioEl.play().catch(() => {});
     } else {
       const presetVal = document.getElementById('aiBgmPreset')?.value || 'auto';
-      const moodToPlay = presetVal === 'auto' ? (window.aiDetectedMood || 'chill') : presetVal;
+      const moodToPlay = presetVal === 'auto' ? (window.aiDetectedMood || 'yt_lofi') : presetVal;
       stopAiBgm = startAiAmbientBgm(moodToPlay, autoDuck ? baseBgmVol * 0.45 : baseBgmVol);
     }
 
@@ -2594,6 +2805,7 @@ Balas HANYA JSON valid tanpa markdown.`;
             });
             if (isFinite(sceneAudioEl.duration) && sceneAudioEl.duration > 0) {
               segDurationMs = sceneAudioEl.duration * 1000;
+              scenes[i].audioDurationSec = Number(sceneAudioEl.duration.toFixed(2));
             }
             if (!scenes[i]._audioSourceNode) {
               scenes[i]._audioSourceNode = studioAudioCtx.createMediaElementSource(sceneAudioEl);
@@ -2659,9 +2871,7 @@ Balas HANYA JSON valid tanpa markdown.`;
       activeBgmAudioEl = null;
 
       if (recorder && recorder.state !== 'inactive') {
-        setTimeout(() => {
-          if (recorder.state !== 'inactive') recorder.stop();
-        }, 300);
+        recorder.stop();
       } else if (!abortPlaybackRequested) {
         setStatus('✅ Pratinjau selesai.');
       }
@@ -2692,13 +2902,14 @@ Balas HANYA JSON valid tanpa markdown.`;
     }
   }
 
-  function buildCurrentProjectPayload() {
+  function buildCurrentProjectPayload(existingId = null) {
+    const idToUse = existingId || activeProjectId || (Date.now() + '_' + Math.random().toString(36).slice(2, 7));
     return {
-      id: Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+      id: idToUse,
       savedAt: new Date().toLocaleString('id-ID'),
       topic: document.getElementById('topic').value,
       ratio: document.getElementById('aspectRatio').value,
-      exportFormat: document.getElementById('exportFormat')?.value || 'mp4',
+      exportFormat: 'mp4',
       usePart: document.getElementById('chkUsePart').checked,
       partNumber: document.getElementById('partNumber').value,
       partHookText: document.getElementById('partHookText').value,
@@ -2719,6 +2930,7 @@ Balas HANYA JSON valid tanpa markdown.`;
         imagePrompt: s.imagePrompt,
         isTextCard: false,
         sfxType: s.sfxType || 'whoosh',
+        targetSec: s.targetSec || 0,
         imageData: s.imageObj ? imageToCompactDataUrl(s.imageObj) : null
       }))
     };
@@ -2734,15 +2946,28 @@ Balas HANYA JSON valid tanpa markdown.`;
     }
   }
 
-  function saveProjectLocal() {
+  function saveProjectLocal(options = {}) {
+    const { silent = false } = options;
     const payload = buildCurrentProjectPayload();
+    activeProjectId = payload.id;
+
     const list = getHistoryList();
-    list.unshift(payload);
-    if (list.length > MAX_HISTORY_ITEMS) {
-      list.length = MAX_HISTORY_ITEMS;
+    const existingIdx = list.findIndex(item => item.id === payload.id);
+
+    if (existingIdx !== -1) {
+      list[existingIdx] = payload;
+    } else {
+      list.unshift(payload);
+      if (list.length > MAX_HISTORY_ITEMS) {
+        list.length = MAX_HISTORY_ITEMS;
+      }
     }
 
     const partLabel = payload.usePart ? ` (Part ${String(payload.partNumber || '1').padStart(2, '0')})` : '';
+    const statusMsg = existingIdx !== -1
+      ? `💾 Proyek${partLabel} diperbarui di Riwayat (tidak digandakan).`
+      : `💾 Proyek${partLabel} & gambar scene disimpan ke riwayat! Total: ${list.length} item.`;
+
     try {
       localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list));
       const litePayload = {
@@ -2750,7 +2975,7 @@ Balas HANYA JSON valid tanpa markdown.`;
         scenes: payload.scenes.map(({ imageData, ...rest }) => rest)
       };
       localStorage.setItem('pratama_last_project', JSON.stringify(litePayload));
-      setStatus(`💾 Proyek${partLabel} & gambar scene disimpan ke riwayat! Total: ${list.length} item.`);
+      if (!silent) setStatus(statusMsg);
     } catch (e) {
       const fallbackList = list.map((item, i) => i === 0 ? item : {
         ...item,
@@ -2758,20 +2983,23 @@ Balas HANYA JSON valid tanpa markdown.`;
       });
       try {
         localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(fallbackList));
-        setStatus(`💾 Proyek${partLabel} disimpan (gambar lama diringkas agar memori browser aman).`);
+        if (!silent) setStatus(`💾 Proyek${partLabel} diperbarui (gambar lama diringkas agar memori browser aman).`);
       } catch (err2) {
-        setStatus('⚠️ Penyimpanan browser penuh. Hapus beberapa item lama di Riwayat.');
+        if (!silent) setStatus('⚠️ Penyimpanan browser penuh. Hapus beberapa item lama di Riwayat.');
       }
     }
     renderHistoryModal();
+    return existingIdx !== -1;
   }
 
   function applyProjectData(data, continueNextPart = false) {
     if (!data) return;
+    activeProjectId = continueNextPart ? null : (data.id || null);
+
     document.getElementById('topic').value = data.topic || '';
     document.getElementById('aspectRatio').value = data.ratio || '9:16';
-    if (data.exportFormat && document.getElementById('exportFormat')) {
-      document.getElementById('exportFormat').value = data.exportFormat;
+    if (document.getElementById('exportFormat')) {
+      document.getElementById('exportFormat').value = 'mp4';
       updateExportFormatUI();
     }
 
@@ -2843,6 +3071,8 @@ Balas HANYA JSON valid tanpa markdown.`;
             ...s,
             isTextCard: false,
             sfxType: s.sfxType || 'whoosh',
+            targetSec: s.targetSec || 0,
+            audioDurationSec: 0,
             imageObj: null,
             audioUrl: null,
             audioName: '',
@@ -2878,10 +3108,24 @@ Balas HANYA JSON valid tanpa markdown.`;
 
   function deleteHistoryItem(idx) {
     const list = getHistoryList();
+    const target = list[idx];
+    if (!target) return;
+
+    const labelProyek = target.topic ? `"${target.topic}"` : 'proyek ini';
+    const yakinHapus = confirm(`Apakah Anda yakin ingin menghapus proyek ${labelProyek}?\n\nPilih OK untuk Ya (hapus permanen dari riwayat) atau Batal untuk Tidak.`);
+    if (!yakinHapus) {
+      setStatus(`↩️ Batal menghapus proyek ${labelProyek}.`);
+      return;
+    }
+
+    const removed = list[idx];
     list.splice(idx, 1);
+    if (removed && removed.id === activeProjectId) {
+      activeProjectId = null;
+    }
     localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list));
     renderHistoryModal();
-    setStatus('🗑️ Item riwayat dihapus.');
+    setStatus(`🗑️ Proyek ${labelProyek} sudah dihapus dari riwayat.`);
   }
 
   function renderHistoryModal() {
